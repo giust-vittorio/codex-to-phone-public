@@ -1,9 +1,9 @@
-# Verifiche e limiti
+# Verification and limits
 
-La versione 0.0.9 comprende i temi chiaro e scuro, dieci lingue, accesso ricordato sul dispositivo e sincronizzazione delle preferenze con il servizio Codex locale. La procedura guidata richiede macOS e VS Code desktop con Codex già disponibile.
+Version 0.0.9 supports light and dark themes, ten languages, remembered browser access, and synchronization of preferences with local Codex. Setup requires macOS, VS Code desktop, and a working Codex installation.
 
-La configurazione da zero è stata provata in un profilo VS Code isolato su macOS. Sono stati verificati la ricerca del servizio locale, il tunnel temporaneo e la generazione del QR. Una versione precedente della stessa procedura ha completato invio e risposta sull’iPhone, anche con allegati. L’interfaccia 0.0.9 è stata verificata con Chromium e WebKit su dimensioni mobili. La dettatura in questi test browser era simulata.
+A clean setup was tested in an isolated VS Code profile, covering local service discovery, the temporary tunnel, and QR generation. An earlier build completed sending and receiving messages with attachments on an iPhone. The v0.0.9 interface was tested with Chromium and WebKit at mobile viewport sizes, using simulated dictation.
 
-Il collegamento espone solo le chat selezionate sul Mac e quelle create tramite l’installazione. Una configurazione vuota può partire dalle sole chat nuove. Chi scarica il progetto sceglie il proprio tunnel e genera una propria chiave. I Quick Tunnel sono temporanei e possono richiedere un nuovo tentativo. Aperto il QR, custodiscilo come una password.
+Each installation can share selected existing chats or start with only new ones. It generates its own key and uses its own tunnel. A temporary tunnel may need a retry. Store the QR code as you would a password.
 
-Il pacchetto include i sorgenti e le dipendenze di produzione. Gli strumenti di sviluppo, gli account e i file generati durante l’uso restano fuori. Il progetto è indipendente e non affiliato a OpenAI o Cloudflare.
+The package includes production code and dependencies. Local accounts, settings, chats, and files generated during use stay outside the distribution.

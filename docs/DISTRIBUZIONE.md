@@ -1,23 +1,19 @@
-# Distribuzione e dati
+# Distribution and data
 
-La sorgente destinata a GitHub comprende solo i file di `release-manifest.json`: codice generalizzato, documentazione, configurazione d’esempio vuota e test sintetici. Non deriva dalla copia di una directory privata o della sua cronologia Git.
+The source archive contains the files listed in `release-manifest.json`, including code, documentation, an empty configuration example, and synthetic tests. Each installation creates its own runtime data.
 
-`runtime`, storage VS Code, profili, chiavi, token, database, allegati, ricevute di identità, log, screenshot, cache e backup non sono materiali di distribuzione. `.gitignore` e `.vscodeignore` riducono le inclusioni accidentali; non eliminano dati già entrati in Git.
+Keep VS Code storage, profiles, credentials, tokens, databases, attachments, identity records, logs, screenshots, caches, and backups out of releases. Ignore rules help prevent accidental inclusion. Once a file is committed, review the Git history before making a repository public.
 
-## Verifiche
+## Release checks
 
-`tools/release_audit.py` controlla manifest, collegamenti simbolici, alcuni indicatori comuni di dati privati e file Git fuori elenco. Non è una certificazione di assenza di segreti e non revisiona tutti gli oggetti Git.
+`tools/release_audit.py` checks the manifest, symbolic links, common signs of private data, and tracked files outside the manifest. Review the archive contents and reachable Git history separately.
 
-`tools/package.py` costruisce da copia pulita, installa dal lockfile, esegue i test e verifica le voci del VSIX. Il pacchetto include solo manifest, README, documentazione, sorgenti runtime, interfaccia, icona e dipendenze di produzione. Test, Playwright, moduli di sviluppo, configurazioni operative e binari Codex/Cloudflare restano esclusi.
+`tools/package.py` builds from a clean copy, installs dependencies from the lockfile, runs tests, and checks the VSIX contents. The VSIX includes the runtime code, interface, documentation, icon, and production dependencies with their licenses. Development dependencies and the Codex and Cloudflare binaries are installed separately.
 
-Prima di pubblicare vanno verificati account/repository, cronologia raggiungibile, pacchetto finale, licenza e dipendenze. Il publisher di sviluppo non rappresenta un account verificato.
+## Dependencies and license
 
-## Dipendenze
+`ws` 8.23.1 and `qrcode` 1.5.4 are pinned in the lockfile. Playwright is a development dependency.
 
-`ws` 8.23.1 e `qrcode` 1.5.4 sono fissati nel lockfile; i pacchetti inclusi mantengono le proprie licenze. Playwright è solo di sviluppo.
+Setup can download Cloudflared 2026.11.2 from the official release assets. It checks SHA-256 separately for Intel and Apple Silicon before installation. You can also choose an existing local copy. [Cloudflare release assets](https://github.com/cloudflare/cloudflared/releases/tag/2026.11.2)
 
-Cloudflared 2026.11.2 è scaricato, su scelta dell’utente, dagli asset ufficiali Cloudflare con SHA-256 distinto per Intel/Apple Silicon. Non è incorporato nel VSIX. Un checksum errato blocca l’installazione. È possibile selezionare una propria copia già installata.
-
-Fonti: [release Cloudflare](https://github.com/cloudflare/cloudflared/releases/tag/2026.11.2), [Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
-
-La licenza scelta è GNU GPLv3 soltanto (`GPL-3.0-only`); il testo completo `LICENSE` è incluso nei sorgenti e nel VSIX. Il publisher indicato nel manifest serve all’installazione manuale del VSIX. Nessuna promessa di assenza assoluta di vulnerabilità o disponibilità del provider.
+The project is licensed under GPL-3.0-only. The source archive and VSIX include the full license. The publisher identifier in the manifest is used for manual VSIX installation.

@@ -1,100 +1,72 @@
 # Codex to Phone
 
-Un’estensione VS Code per continuare dal browser del telefono il lavoro con la propria sessione Codex sul proprio Mac. Progetto indipendente e non ufficiale, non affiliato a OpenAI.
+A VS Code extension that lets you continue working with the Codex session on your Mac from your phone's browser. This is an independent project and is not affiliated with OpenAI.
 
-**Stato: Anteprima 0.0.9 con interfaccia aggiornata. La procedura guidata è stata verificata in un profilo pulito di VS Code su macOS.** Nome e publisher di sviluppo provvisori; distribuzione tramite GitHub Releases. Non è richiesta un’installazione dal Marketplace. Il progetto non contiene account, credenziali, cronologie o indirizzi di un’altra installazione.
+**Preview v0.0.9.** The setup wizard was tested in a clean VS Code profile on macOS. The extension is distributed as a VSIX through GitHub Releases.
 
-## Avvio guidato
+## Getting started
 
-1. Scarica il VSIX dalla sezione **Releases** o costruiscilo localmente seguendo questa guida. Installalo con **Extensions: Install from VSIX**. Richiesti macOS e VS Code desktop, con l’estensione Codex già installata e una propria sessione ChatGPT già collegata dal client ufficiale.
-2. Apri la sezione **Codex to Phone → Telefono** e scegli **Configura collegamento**.
-3. Scegli nome, workspace e, se ne hai già uno, indirizzo HTTPS. Per il collegamento temporaneo puoi lasciare vuoto l’indirizzo.
-4. Scegli **Usa Codex di questo computer → Collega Codex aperto su questo Mac**. Il servizio viene cercato automaticamente, senza account o percorsi da digitare. Scegli poi le chat locali da rendere disponibili, oppure parti dalle sole chat nuove. Se non è disponibile un servizio condivisibile, la procedura propone di prepararlo senza nuovi login.
-5. Scegli il tunnel: download gratuito e verificato di `cloudflared`, copia già installata oppure tunnel HTTPS personale con porta locale fissa.
-6. Con un servizio già trovato il collegamento VS Code resta invariato e non serve ricaricare. Solo se scegli di preparare un nuovo servizio condiviso: termina i turni e conferma la riconnessione; la preferenza precedente viene conservata.
-7. Se richiesta, ricarica la stessa finestra; poi scegli **Mostra accesso telefono (QR)** e scansiona il QR dal telefono.
+1. Download the [VSIX from GitHub Releases](https://github.com/giust-vittorio/codex-to-phone-public/releases/tag/v0.0.9) and install it using **Extensions: Install from VSIX**. You need macOS, VS Code desktop, and the official Codex extension with an existing ChatGPT session.
+2. Open **Codex to Phone → Telefono** in the sidebar and select **Configura collegamento** (Set up connection).
+3. Choose a name and workspace. Enter your HTTPS address if you have one, or leave it blank for a temporary tunnel.
+4. Select **Usa Codex di questo computer → Collega Codex aperto su questo Mac** (Use Codex on this computer → Connect to running Codex). Setup looks for the local service automatically. Choose which local chats to share, or start with new chats only. If setup cannot find an available shared service, it offers to prepare one using the existing Codex session.
+5. Choose a verified download of `cloudflared`, an existing installation of that program, or your own HTTPS tunnel with a fixed local port.
+6. If setup finds a running service, you can continue in the same VS Code window. If you choose to prepare a new shared service, finish active Codex turns and confirm the reconnection. Setup saves the previous CLI preference.
+7. Reload the same window if prompted. Then select **Mostra accesso telefono (QR)** (Show phone access QR) and scan the code with your phone.
 
-Il QR compare dopo l’aggancio effettivo del client Mac e dopo una prova crittografica dell’indirizzo pubblico. La chiave non viene inviata a un indirizzo non verificato. Il Mac e il servizio devono restare disponibili; non funziona a computer spento o senza connessione.
+The extension verifies that the public address reaches this installation before displaying the QR code. Keep your Mac online and the service running while you use it from your phone. Treat the QR code like a password.
 
-I Quick Tunnel non richiedono un account Cloudflare, ma sono temporanei, cambiano hostname al riavvio e non hanno garanzia di disponibilità. Per un indirizzo stabile configura il tuo tunnel HTTPS. [Documentazione Cloudflare](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
+Cloudflare Quick Tunnels require no Cloudflare account. A temporary hostname can change when the tunnel restarts, and service availability can vary. Use your own HTTPS tunnel if you need a stable address. [Cloudflare Quick Tunnel documentation](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
 
-## Funzioni
+## Features
 
-- Chat recenti, cambio chat, creazione con nome facoltativo “Nuova chat” e archiviazione.
-- Messaggi e risposte della stessa istanza Codex condivisa con il computer.
-- Modello, livello e tre modalità di approvazione, secondo le capacità della sessione nativa.
-- Foto, video e documenti caricati realmente, rimovibili dalla bozza e associati all’invio. Limite 8 MiB per file, 10 allegati per messaggio e 256 MiB di archivio locale degli allegati. Gli allegati già inviati vengono conservati.
-- HEIC/HEIF convertiti localmente in PNG su macOS per l’input immagini; originali conservati.
-- Temi chiaro/scuro, pannelli compatti, tastiera del telefono e dettatura senza invio automatico. La disponibilità vocale dipende dal browser; l’animazione audio usa il segnale acquisito, senza simulare misurazioni.
-- Rigenerazione dell’accesso dal computer: i vecchi collegamenti smettono di funzionare senza cancellare le chat.
-- Scollegamento del singolo client, ripristino della preferenza originale e arresto del servizio con controllo dei turni attivi.
+- Browse recent chats, switch threads, create a chat with an optional title, and archive a chat.
+- Send messages and receive replies from the same Codex instance used on the Mac.
+- Select a model, reasoning level, and approval mode according to what the native session supports.
+- Upload photos, videos, and documents. Remove them before sending or keep them with the message. Limits are 8 MiB per file, 10 attachments per message, and 256 MiB of local attachment storage.
+- Convert HEIC and HEIF images to PNG locally on macOS for image input, while keeping the originals.
+- Use light or dark mode, compact panels, the phone keyboard, and optional dictation. Dictation depends on the browser and adds text to the draft for you to send.
+- Rotate the phone access key to revoke older links without deleting chats.
+- Disconnect a client, restore the original VS Code preference, or stop the shared service once active turns finish.
 
-## Interfaccia e accesso
+## Interface and access
 
-- Temi chiaro e scuro con pannelli compatti, nucleo azzurro animato e messaggi con enfasi in grassetto.
-- Inglese alla prima apertura. Il selettore iniziale offre dieci lingue e ricorda la scelta sul dispositivo.
-- Il browser ricorda l’accesso per un anno tramite cookie HttpOnly e SameSite=Strict, con Secure su HTTPS. Il ponte conserva soltanto l’impronta del token nello storage privato. Esci revoca la sessione del dispositivo. Rigenerare la chiave invalida le sessioni precedenti.
-- Il QR usa la chiave generata dall’installazione. Il browser può proporre di salvare una chiave inserita a mano quando supporta questa funzione.
-- Le richieste di approvazione mostrano motivazione, dettagli espandibili e azioni uniformi. Una richiesta risolta sul Mac scompare al successivo aggiornamento della chat.
+The mobile interface starts in English. The language picker offers ten languages and remembers your choice. Approval cards show the reason and expandable details. Approvals resolved on the Mac disappear when the phone refreshes.
 
-Per rigenerare i cataloghi locali dopo una traduzione esegui `python3 strumenti/genera-lingue.py`.
+The browser remembers access for one year using an HttpOnly, SameSite=Strict cookie with the Secure flag over HTTPS. The bridge stores a token fingerprint in private local storage. Signing out revokes the current device's session. Rotating the access key revokes earlier sessions. Browsers that support password saving can offer to save a manually entered access key.
 
-## Dati e confini
+Run `python3 strumenti/genera-lingue.py` to regenerate the local translation catalogs after editing the translations.
 
-Ogni installazione genera una propria chiave e salva i dati nello storage locale privato fornito da VS Code. Non esiste un archivio centrale dell’autore. Il traffico esterno transita dal provider del tunnel scelto: non viene dichiarata cifratura end-to-end rispetto a quel provider.
+## Data and access boundaries
 
-La vista del telefono legge soltanto i file selezionati sul Mac e le chat create dallo stesso collegamento. Anche se un’altra conversazione ha identico account e workspace, resta fuori dalla selezione. Collegamenti CLI già personalizzati vengono preservati, senza migrazioni forzate. Per cambiare cartella Codex o workspace ripristina prima il collegamento originale.
+Each installation generates its own access key and uses private local storage provided by VS Code. The tunnel provider carries remote traffic. The project makes no claim of end-to-end encryption against that provider.
 
-La cronologia selezionata deve corrispondere al workspace e al file locale scelto. Un file spostato o sostituito richiede una nuova selezione. Le chat vuote appena create dal ponte hanno una ricevuta locale di provenienza, perché Codex può scrivere la cronologia solo in seguito. Errori o timeout non causano reinvii automatici.
+Phone access covers the chats explicitly selected on the Mac and chats created through the same installation. Setup checks the local file and workspace before permitting access. If a selected file moves or is replaced, select it again. The bridge records locally created threads so that a new chat can be recognized before Codex writes its history file. A timeout does not trigger an automatic resend.
 
-Lo storage privato dell’estensione protegge dagli altri utenti del sistema operativo; non protegge da programmi ostili eseguiti con gli stessi privilegi dell’utente. La modalità “Accesso completo” concede le capacità native selezionate dall’utente: custodisci il QR e rigenera l’accesso se viene divulgato.
+Private storage protects files from other operating-system users. Programs running as the same user may be able to access it. **Full access** grants the permissions available in the native session. If you disclose the QR code, rotate the access key.
 
-## Sviluppo e pacchetto
+Setup preserves an unrecognized custom CLI preference. To change the Codex directory or workspace, disconnect or restore the previous setup first. If you know the Unix socket for a running local service, **Collegamento manuale avanzato** (Advanced manual connection) lets you select it explicitly. The bridge checks the socket, its private directory, and its owner. Select it again if the service replaces the socket.
 
-Python 3.9+, Node.js 20+ e `vsce` gratuito sono richiesti per sviluppo/costruzione. L’estensione installata usa l’Extension Host di VS Code e non richiede un’installazione separata di Python o Node.js. Il configuratore Python resta un’utilità alternativa da riga di comando con dati separati.
+## Development and packaging
+
+Building and testing require Python 3.9 or later, Node.js 20 or later, and `vsce`. The installed extension runs in the VS Code Extension Host and uses its runtime. The Python configurator is an alternative command-line tool with separate local data.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm test
 python3 -m unittest discover -s tests
 python3 tools/release_audit.py
-python3 tools/package.py --vsce /percorso/al/binario/vsce
+python3 tools/package.py --vsce /path/to/vsce
 ```
 
-`npm run test:browser` richiede Chrome per i controlli Chromium; `PHONE_BRIDGE_ENGINE=webkit` seleziona WebKit installato per Playwright. Le prove creano soltanto dati sintetici. La costruzione VSIX parte da una copia pulita del manifest e include soltanto codice, interfaccia, documentazione e dipendenze runtime con le rispettive licenze. Non include profili, log, test, cache, configurazioni operative o binari Codex/Cloudflare.
+Run `npm run test:browser` for Chromium checks with Chrome. Set `PHONE_BRIDGE_ENGINE=webkit` to use Playwright's installed WebKit browser. These checks use synthetic data. The VSIX build starts from the release manifest and packages code, interface files, documentation, and production dependencies with their licenses.
 
-## Verifiche e limiti
+## Verification and limits
 
-La suite comprende 87 test automatici (74 Node, 13 Python) e copre isolamento A/B, richieste HTTP, account/workspace, file, permessi, processi, ripristino, errori e riconnessione. Chromium e WebKit sono controllati con dimensioni mobili; questo non equivale a una prova fisica su iPhone.
+The suite covers 87 automated checks, including local isolation, HTTP requests, attachments, permissions, process management, recovery, and reconnection. Chromium and WebKit were tested at mobile viewport sizes. An earlier build completed sending and receiving messages with attachments on an iPhone. Dictation was simulated in the browser tests.
 
-Sul Codex reale sono stati verificati account, elenco, cronologia, creazione di chat tecniche vuote, modello, livello, modalità e archiviazione. Nessun messaggio di prova è stato elaborato da un modello reale in questa revisione. Le risposte nei test completi sono sintetiche. Selettori e riconoscimento vocale fisici su iPhone restano da verificare.
+[Verification and limits](docs/VERIFICHE.md) · [Architecture](docs/TRASPORTO.md) · [VS Code extension](docs/ESTENSIONE.md) · [Distribution](docs/DISTRIBUZIONE.md) · [Scope](docs/SPECIFICA.md)
 
-[Verifiche e limiti](docs/VERIFICHE.md) · [Architettura](docs/TRASPORTO.md) · [Estensione](docs/ESTENSIONE.md) · [Distribuzione](docs/DISTRIBUZIONE.md) · [Specifica](docs/SPECIFICA.md)
+## License
 
-## Licenza
-
-Codex to Phone è distribuito sotto GNU General Public License versione 3 soltanto (`GPL-3.0-only`). Consulta il testo completo in [LICENSE](LICENSE).
-
-Puoi usare, modificare e distribuire il software, anche commercialmente. Quando distribuisci versioni derivate, devi rispettare la GPLv3 e fornire ai destinatari i sorgenti corrispondenti secondo i suoi termini. Il software è fornito senza garanzia, nei limiti previsti dalla licenza. Le dipendenze mantengono i propri avvisi e licenze.
-
-## Correzione collegamento locale — 0.0.5
-
-Il configuratore verifica soltanto il protocollo locale (`initialize`/`initialized`), senza richieste `account/read`, login o conferme dell’account. Il motore ufficiale continua a utilizzare la sessione già presente sul computer: il ponte non rende Codex utilizzabile senza una sessione nativa valida.
-
-Ogni installazione genera un UUID casuale in `installation.json` (0600), legato alle directory reali di storage, sessione e workspace tramite proprietà locale e identità dei file. Non usa MAC address, email o identificativi ChatGPT. Una copia in una directory diversa viene respinta. L’UUID organizza le autorizzazioni: non sostituisce la chiave di accesso dal telefono.
-
-Solo cronologie scelte esplicitamente sul Mac e chat create da questa installazione sono ammesse. Verifica di ID, workspace, percorso reale, proprietario e identità del file prima delle operazioni; nessuna enumerazione dell’account. I vecchi file senza metadati dell’account sono supportati. Un file importato da un altro computer non è distinguibile automaticamente da uno originato qui: resta necessaria la selezione consapevole sul Mac.
-
-I profili 0.0.4 non vengono convertiti silenziosamente: ripristinare il collegamento precedente e riconfigurare senza cancellare cronologie. La nuova versione non è stata installata sopra un ponte operativo e non ne modifica le preferenze.
-
-## Riutilizzo di un servizio già attivo — 0.0.6
-
-Nel configuratore si può scegliere “Riusa un servizio locale già attivo”, indicando il socket Unix del proprio Codex. Il ponte verifica directory privata, proprietario, tipo del socket e identità del file, poi esegue il solo handshake locale. Non cambia `chatgpt.cliExecutable`, non richiede reload e non avvia o arresta il motore originale. Se il socket viene sostituito richiede una nuova selezione sul computer. Questa modalità avanzata richiede un servizio locale già condivisibile; non scopre automaticamente socket o profili.
-
-La selezione delle chat resta esplicita e locale. L’accesso telefonico mantiene la propria chiave e il proprio tunnel. Scollegare questa modalità chiude soltanto il ponte; il Codex originale resta attivo.
-
-## Primo collegamento semplificato — 0.0.7
-
-La scelta consigliata cerca i soli processi dell’utente macOS avviati dal binario dell’estensione ufficiale installata (incluse versioni precedenti ancora installate dopo un aggiornamento). Verifica il workspace effettivo del processo e che abbia aperto il database della cartella Codex scelta, poi controlla il socket privato ed esegue il solo handshake. Non cerca chat nell’account, non legge credenziali e non cambia il CLI durante la ricerca. Se trova più servizi chiede quale collegare. Se non trova un servizio verificabile propone la preparazione condivisa o l’annullamento, senza indovinare.
-
-Il percorso della cartella Codex e quello del socket restano disponibili come impostazioni avanzate; non sono richiesti nel percorso standard. I processi senza evidenza verificabile del database locale, senza socket condivisibile o con permessi non privati non vengono collegati automaticamente. Il primo avvio completo da macchina pulita resta una verifica separata.
+Codex to Phone is available under the GNU General Public License version 3 only (`GPL-3.0-only`). See [LICENSE](LICENSE) for the full terms. The software is provided without warranty to the extent permitted by the license. Dependencies retain their own licenses and notices.

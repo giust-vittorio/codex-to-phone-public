@@ -1,31 +1,23 @@
-# Specifica MVP
+# Project scope
 
-## Obiettivo
+Codex to Phone lets a person continue working with the Codex session on their own computer from a phone browser. The connection settings, access key, chat selection, and attachments belong to that installation.
 
-Un progetto pubblico installabile da GitHub che permetta a ciascuna persona di continuare dal telefono il lavoro con il proprio Codex. Nome, account, chiavi, URL, chat e allegati appartengono esclusivamente alla sua installazione.
+## Supported platform
 
-## Prima piattaforma
+macOS, VS Code desktop, and the official Codex extension with an existing ChatGPT session. Distribution is through a VSIX file. Windows, Linux, remote profiles, Marketplace distribution, and additional authentication in front of the tunnel are outside this release's scope.
 
-macOS con VS Code desktop e Codex ufficiale già collegato a ChatGPT. Interfaccia web mobile; distribuzione VSIX. Windows/Linux, Marketplace, profili remoti e sistemi di autenticazione aggiuntivi davanti al tunnel richiedono implementazione/prove dedicate.
+## Setup flow
 
-## Flusso
+Choose the workspace and local Codex service, select the chats to share, and configure a temporary or personal tunnel. If setup prepares a new shared service, finish active turns and reload the same window when prompted. The extension validates the destination before showing the QR code.
 
-Configurazione guidata → workspace → sessione riconosciuta → tunnel temporaneo o personale → instradamento condiviso → ricarica della stessa finestra a turni terminati → verifica dell’aggancio Mac e dell’indirizzo → QR → chat mobile.
+The example configuration is empty. Each setup generates a new key. The HTTPS URL must reach the intended local service.
 
-La configurazione pubblica di esempio resta vuota. Ogni installazione genera una chiave nuova. Un URL da solo non collega un computer: deve instradare verso il servizio locale corretto.
+## Acceptance checks
 
-## Funzioni richieste
-
-Chat recenti e scorribili, creazione con nome facoltativo, archiviazione, invio e storico, allegati realmente associati, modello/livello/modalità nativi, approvazioni circoscritte alla chat, temi chiaro/scuro, pannelli compatti, tastiera nativa e dettatura senza invio automatico.
-
-## Criteri di verifica
-
-- Due installazioni sintetiche non condividono chiavi, chat o file.
-- Account/workspace vengono rivalidati; richieste non autenticate non leggono o modificano dati.
-- Timeout non ripetono mutazioni; una conferma nella cronologia può riconciliare una risposta di invio persa.
-- Il tunnel può interrompersi senza fermare il lavoro locale.
-- Il ripristino non sovrascrive preferenze cambiate dall’utente.
-- Il pacchetto è costruibile da una copia pulita e non contiene dati operativi.
-- Simulazione mobile, servizio sintetico, Codex reale e prova fisica iPhone sono evidenze distinte.
-
-Pubblicazione finale condizionata a destinazione GitHub verificata, licenza scelta e revisione del pacchetto. Nessun servizio a consumo viene attivato dalla preparazione.
+- Separate installations keep independent keys, chats, and files.
+- Requests need valid authentication and access is restricted to the selected local workspace and threads.
+- Timeouts do not replay changes. A delivery found in the native history can confirm an earlier send.
+- A tunnel interruption leaves local Codex work available.
+- Restore preserves settings that the user has changed independently.
+- A clean build excludes private runtime data.
+- Browser simulation, a synthetic service, the real Codex service, and physical iPhone testing are tracked separately.

@@ -1,31 +1,29 @@
-# Estensione VS Code
+# VS Code extension
 
-## Comandi
+The **Telefono** (Phone) sidebar provides the main commands. This release supports a trusted local workspace in VS Code desktop on macOS with an existing session in the official Codex extension.
 
-| Comando | Effetto |
+| Command as shown | What it does |
 | --- | --- |
-| Avvia configurazione guidata | Nome/workspace, sessione esistente, identificativo locale dell’installazione, tunnel e instradamento condiviso. |
-| Configura collegamento | Compila soltanto i dati di base; conserva una configurazione già esistente. |
-| Controlla configurazione | Verifica dati locali e presenza del client Codex. |
-| Collega servizio locale | Riusa o avvia il supervisore configurato e collega questo client. |
-| Mostra accesso telefono (QR) | Richiede il client Mac agganciato e verifica dell’indirizzo pubblico; genera il QR localmente. |
-| Scollega servizio locale | Scollega questo client; supervisore e telefono restano attivi. |
-| Rigenera accesso telefono | Nuova chiave, vecchi accessi revocati; chat conservate. |
-| Ripristina collegamento originale | Ripristina la sola preferenza posseduta dal ponte, senza sovrascrivere modifiche dell’utente. |
-| Termina servizio condiviso | Ferma l’istanza configurata dopo conferma; rifiuta l’arresto se rileva turni attivi. |
+| Avvia configurazione guidata | Starts guided setup for the workspace, local Codex installation, and tunnel. |
+| Configura collegamento | Saves the basic connection settings and preserves an existing configuration. |
+| Controlla configurazione | Checks local settings and whether Codex is installed. |
+| Collega servizio locale | Connects this client to the configured local service. |
+| Mostra accesso telefono (QR) | Checks the public address and generates the QR code locally. |
+| Scollega servizio locale | Disconnects this client while leaving the shared service available. |
+| Rigenera accesso telefono | Rotates the access key and revokes previous access while retaining chats. |
+| Ripristina collegamento originale | Restores the preference managed by the bridge and preserves other user changes. |
+| Termina servizio condiviso | Stops the configured instance after confirmation when there are no active turns. |
 
-La sezione Telefono nella barra laterale offre i collegamenti principali. Il prodotto richiede macOS desktop, workspace attendibile e sessione ChatGPT già collegata nel client ufficiale. Non supporta Remote SSH, workspace virtuali o il browser-only Extension Host.
+## Local data
 
-## Dati locali
+The extension uses `globalStorageUri/runtime` for settings, the access key, service state, connection and delivery records, and attachments. The runtime directory uses mode 700 and sensitive files use mode 600. This data stays outside the distribution and is not synchronized.
 
-Lo storage `globalStorageUri/runtime` contiene configurazione, chiave, profilo della sessione, stato del supervisore, ricevuta di aggancio Mac, ricevute di creazione/invio e allegati. Directory 700 e file sensibili 600. Questi dati non vengono sincronizzati o inclusi nella distribuzione.
+Setup verifies that the selected Codex directory belongs to the current user and that other users cannot write to it. It checks the local protocol and authorizes chats using explicit file selection and local creation records.
 
-Il profilo Codex preesistente rimane al suo posto: è selezionato esplicitamente, verificato per proprietà e assenza di scrittura da altri utenti, senza cambiarne i permessi. La verifica controlla soltanto il protocollo locale senza `account/read` o login. Le chat sono autorizzate tramite selezione esplicita dei file e ricevute dell’installazione, senza richiedere metadati dell’account.
+Preparing a new shared service can change the global `chatgpt.cliExecutable` preference after local confirmation. Setup asks you to finish active turns first. It preserves an unrecognized custom CLI setting. Restore checks that the current value is still the one set by the bridge.
 
-Il cambio della preferenza globale `chatgpt.cliExecutable` richiede una conferma locale a turni terminati. Un CLI già personalizzato e non riconosciuto resta intatto. Il ripristino controlla che il valore attuale sia ancora quello gestito dal ponte.
+## Testing
 
-## Verifiche
+Tests use simulated VS Code APIs for cancellation and failure paths. Extension activation, commands, and the setup panel have also been checked in a real Extension Host. Use a separate test profile when exercising installation and routing.
 
-API VS Code simulate per i casi di errore e annullamento; Extension Host reale per attivazione/comandi e pannello iniziale. Le verifiche del server e dei processi sono separate dalle prove della UI. I test non devono modificare il profilo operativo dell’utente.
-
-Riferimenti ufficiali: [comandi](https://code.visualstudio.com/api/extension-guides/command), [storage](https://code.visualstudio.com/api/extension-capabilities/common-capabilities), [Workspace Trust](https://code.visualstudio.com/api/extension-guides/workspace-trust).
+[VS Code commands](https://code.visualstudio.com/api/extension-guides/command) · [Extension storage](https://code.visualstudio.com/api/extension-capabilities/common-capabilities) · [Workspace Trust](https://code.visualstudio.com/api/extension-guides/workspace-trust)
