@@ -2,11 +2,11 @@
 
 A VS Code extension that lets you continue working with the Codex session on your Mac from your phone's browser. This is an independent project and is not affiliated with OpenAI.
 
-**Preview v0.0.9.** The setup wizard was tested in a clean VS Code profile on macOS. The extension is distributed as a VSIX through GitHub Releases.
+**Preview v0.0.10.** The setup wizard was tested in a clean VS Code profile on macOS. The extension is distributed as a VSIX through GitHub Releases.
 
 ## Getting started
 
-1. Download the [VSIX from GitHub Releases](https://github.com/giust-vittorio/codex-to-phone-public/releases/tag/v0.0.9) and install it using **Extensions: Install from VSIX**. You need macOS, VS Code desktop, and the official Codex extension with an existing ChatGPT session.
+1. Download the VSIX from the repository’s **Releases** section and install it using **Extensions: Install from VSIX**. You need macOS, VS Code desktop, and the official Codex extension with an existing ChatGPT session.
 2. Open **Codex to Phone → Telefono** in the sidebar and select **Configura collegamento** (Set up connection).
 3. Choose a name and workspace. Enter your HTTPS address if you have one, or leave it blank for a temporary tunnel.
 4. Select **Usa Codex di questo computer → Collega Codex aperto su questo Mac** (Use Codex on this computer → Connect to running Codex). Setup looks for the local service automatically. Choose which local chats to share, or start with new chats only. If setup cannot find an available shared service, it offers to prepare one using the existing Codex session.

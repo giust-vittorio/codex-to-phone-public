@@ -1,6 +1,6 @@
 {
   "name": "codex-to-phone",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "private": true,
   "description": "Independent local transport for a personal Codex phone bridge; development preview.",
   "engines": {
