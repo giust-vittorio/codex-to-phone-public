@@ -1,0 +1,605 @@
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--page);font-size:16px;color-scheme:var(--scheme)}*{box-sizing:border-box}body{margin:0}main{max-width:800px;margin:auto;min-height:100dvh;padding:0 22px 20px}header{display:flex;align-items:center;gap:13px;padding:25px 0;border-bottom:1px solid var(--border)}h1{font-size:1.1rem;margin:0 0 5px;letter-spacing:-.02em}header p{font-size:.875rem;margin:0;color:var(--muted)}.avatar{width:44px;height:44px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;border-radius:15px;font-weight:700}button{border:0;background:var(--accent);color:var(--accent-text);font:inherit;font-weight:600;padding:12px 19px;border-radius:12px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}.quiet{background:transparent;color:var(--muted);border:1px solid var(--border-strong);padding:8px 12px}#loginForm{max-width:480px;display:grid;gap:12px}label{font-size:.9rem}input,textarea{font:inherit;width:100%;background:var(--field);color:var(--text);border:1px solid var(--border-strong);border-radius:12px;padding:14px;outline:none}input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.connection{font-size:.875rem;color:var(--muted);padding:18px 0;line-height:1.5}#messages{min-height:32dvh;padding:15px 0 30px;display:flex;flex-direction:column;gap:18px}.empty{margin:38px 0;color:var(--muted);line-height:1.7}.bubble{max-width:90%;padding:16px 18px;border-radius:18px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;background:var(--user-bg);color:var(--user-text);border-bottom-right-radius:5px}.bubble.assistant{align-self:flex-start;background:var(--assistant-bg);border:1px solid var(--border);border-bottom-left-radius:5px}.meta{font-size:.875rem;color:var(--muted);margin-bottom:7px}.pending{font-size:.9rem;color:var(--muted);align-self:flex-start;padding:0 5px}#composer{position:sticky;bottom:12px;background:var(--composer-bg);border:1px solid var(--border-strong);border-radius:18px;padding:12px;box-shadow:0 12px 45px var(--shadow)}textarea{resize:vertical;min-height:68px;max-height:240px;background:transparent;border:0;padding:6px;line-height:1.5}.compose-bottom{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:6px}.compose-bottom span{font-size:.875rem;color:var(--muted)}#loginError,#sendError{color:var(--error);font-size:.9rem;margin:0}#sendError:not(:empty){margin-top:12px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}@media(max-width:500px){main{padding:0 15px 20px}header{padding:19px 0}.bubble{max-width:95%}.compose-bottom span{max-width:190px;font-size:.8rem}#composer{bottom:max(10px,env(safe-area-inset-bottom))}}
+
+:root{--scheme:dark;--page:#18191b;--text:#ececec;--muted:#a6a6a6;--border:#303236;--border-strong:#50535a;--accent:#ececec;--accent-text:#18191b;--field:#252628;--user-bg:#252628;--user-text:#ececec;--assistant-bg:transparent;--composer-bg:#18191b;--key-bg:#333437;--key-action:#3d3f43;--shadow:#0005;--error:#ffb4a7;--nucleus-rgb:225,243,255;--nucleus-line-rgb:188,223,249;--nucleus-glow-rgb:176,219,250;--nucleus-highlight-rgb:248,253,255}
+:root[data-theme="light"]{--scheme:light;--page:#e5e7ea;--text:#242424;--muted:#626262;--border:#d1d5db;--border-strong:#aeb5be;--accent:#242424;--accent-text:#e5e7ea;--field:#fafafa;--user-bg:#fafafa;--user-text:#242424;--assistant-bg:transparent;--composer-bg:#e5e7ea;--key-bg:#fafafa;--key-action:#dfe2e6;--shadow:#16202d12;--error:#b52b26;--nucleus-rgb:105,145,181;--nucleus-line-rgb:99,139,174;--nucleus-glow-rgb:158,195,232;--nucleus-highlight-rgb:244,250,255}
+.header-actions{display:flex;align-items:center;gap:8px;margin-left:auto}.theme-toggle{display:grid;place-items:center;flex-shrink:0;width:44px;height:44px;padding:10px}.theme-toggle:hover{background:var(--field)}.theme-toggle svg{width:22px;height:22px}.moon-icon{display:none}:root[data-theme="light"] .sun-icon{display:none}:root[data-theme="light"] .moon-icon{display:block}input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+
+/* Access screen and identity. */
+.chat-identity{display:flex;align-items:center;gap:13px}
+body:not(.signed-in) main{max-width:none;padding:0 24px;display:flex;flex-direction:column;min-height:100dvh}
+body:not(.signed-in) header{position:absolute;inset:0 0 auto;padding:24px;border:0}
+#login{display:flex;flex:1;min-height:100dvh;flex-direction:column;align-items:center;justify-content:center;gap:48px;padding:100px 0}
+.login-logo{font-size:clamp(2.5rem,7vw,3.25rem);font-weight:600;line-height:1.1;letter-spacing:-.065em;margin:0}
+#loginForm{width:min(100%,320px);gap:12px}
+#loginForm input{height:52px;padding:0 16px;background:var(--field)}
+#loginForm button{min-height:48px}
+#loginError:empty{display:none}
+body:not(.signed-in) .theme-toggle{border-color:transparent}
+@media(max-width:500px){body:not(.signed-in) header{padding:16px}#login{gap:40px}}
+
+.ai-mark{position:relative;isolation:isolate;width:min(420px,80vw);height:auto;aspect-ratio:1;flex:none;color:var(--accent)}
+.ai-mark::before{content:"";position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 9%,transparent),transparent 70%);filter:blur(18px);z-index:-1}
+.ai-core{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;animation:ai-orbit-clockwise 38s linear infinite;filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 15%,transparent))}
+.ai-orbit{position:absolute;border:0;border-radius:50%;animation:ai-orbit-clockwise 18s linear infinite;pointer-events:none}
+.ai-orbit i{position:absolute;display:block;width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 9px color-mix(in srgb,var(--accent) 30%,transparent)}
+.orbit-one{inset:5%;animation-duration:17s}.orbit-one i:nth-child(1){top:0;left:50%;width:7px;height:7px}.orbit-one i:nth-child(2){top:72%;left:5%;opacity:.5}.orbit-one i:nth-child(3){top:72%;right:5%;opacity:.7}
+.orbit-two{inset:0;animation-duration:25s}.orbit-two i:nth-child(1){top:13%;right:13%;width:4px;height:4px}.orbit-two i:nth-child(2){bottom:13%;left:13%;opacity:.5}
+@keyframes ai-orbit-clockwise{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+#login{gap:28px}
+@media(max-height:760px){.ai-mark{width:min(330px,70vw)}#login{padding:80px 0 40px;gap:24px}}
+
+/* Icy blue-white holographic nucleus: segmented instrument ring and particle sphere. */
+.ai-mark{color:rgb(var(--nucleus-rgb));width:min(420px,80vw)}
+:root[data-theme="light"] .ai-mark{color:rgb(var(--nucleus-rgb))}
+.ai-mark::before{inset:8%;background:radial-gradient(circle,rgba(var(--nucleus-glow-rgb),.12),transparent 70%);filter:blur(18px)}
+.ai-core{animation-duration:40s;filter:drop-shadow(0 0 3px rgba(var(--nucleus-rgb),.28))}
+.ai-hud,.ai-inner{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;animation:ai-orbit-clockwise 55s linear infinite}
+.ai-inner{animation-duration:22s;filter:drop-shadow(0 0 6px rgba(var(--nucleus-rgb),.45))}
+@media(max-height:760px){.ai-mark{width:min(330px,70vw)}}
+
+.particle-cloud{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 50%;animation:ai-orbit-clockwise 42s linear infinite;filter:drop-shadow(0 0 3px rgba(var(--nucleus-rgb),.2))}
+.cloud-1{animation-duration:53s}.cloud-2{animation-duration:65s}
+
+.ai-mark.hologram{width:min(550px,90vw)}.hologram canvas{display:block;width:100%;height:100%;aspect-ratio:1}.hologram::before{display:none}@media(max-height:760px){.ai-mark.hologram{width:min(420px,82vw)}}
+
+/* Keep the soft atmosphere static; avoid filtering the entire moving canvas. */
+.hologram canvas,:root[data-theme="light"] .hologram canvas{filter:none}
+.hologram::before{display:block;inset:12%;filter:none;background:radial-gradient(ellipse,rgba(var(--nucleus-glow-rgb),.11),rgba(var(--nucleus-glow-rgb),.025) 48%,transparent 72%)}
+:root[data-theme="light"] .hologram::before{background:radial-gradient(ellipse,rgba(var(--nucleus-glow-rgb),.10),rgba(var(--nucleus-glow-rgb),.025) 48%,transparent 72%)}
+
+#loginForm button{background:var(--text);color:var(--page);transition:background-color .15s ease}
+#loginForm button:hover{background:color-mix(in srgb,var(--text) 92%,var(--page))}
+:root[data-theme="light"] #loginForm button{background:var(--text);color:var(--page)}
+:root[data-theme="light"] #loginForm button:hover{background:color-mix(in srgb,var(--text) 92%,var(--page))}
+#loginForm input:focus,#loginForm button:focus-visible{outline-color:var(--text)}
+
+.key-field{position:relative;width:100%}
+#loginForm .key-field input{padding-right:54px}
+#loginForm #keyToggle{position:absolute;right:5px;top:4px;width:44px;height:44px;min-height:44px;display:grid;place-items:center;padding:10px;background:transparent;color:var(--muted);border:0;border-radius:8px}
+#loginForm #keyToggle:hover{background:var(--border)}
+#keyToggle svg{width:22px;height:22px}
+
+#loginForm input[aria-invalid="true"]{border-color:var(--error)}
+#loginSubmit{display:flex;align-items:center;justify-content:center;gap:10px}
+#loginSubmit:disabled{opacity:.75;cursor:wait}
+.login-spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:login-spin .8s linear infinite}
+@keyframes login-spin{to{transform:rotate(360deg)}}
+#loginError{line-height:1.5}
+@media(prefers-reduced-motion:reduce){.login-spinner{animation:none}}
+
+/* Small corner control; a subtle type adjustment without a remote font. */
+body:not(.signed-in) header{padding:7px 9px}
+body:not(.signed-in) .theme-toggle{width:38px;height:38px;padding:10px;opacity:.65}
+body:not(.signed-in) .theme-toggle svg{width:18px;height:18px}
+body:not(.signed-in) .theme-toggle:hover,body:not(.signed-in) .theme-toggle:focus-visible{opacity:1}
+#loginForm input{font-weight:400;letter-spacing:.005em}
+#loginSubmit{font-weight:500;letter-spacing:.01em}
+#keyToggle .eye-open,#keyToggle .eye-closed{transform-origin:12px 12px;transition:transform .18s ease,opacity .18s ease}
+@media(prefers-reduced-motion:reduce){#keyToggle .eye-open,#keyToggle .eye-closed{transition:none}}
+
+/* Circular theme switch with a small sun/moon transition. */
+.theme-toggle{position:relative;border-radius:50%;overflow:hidden;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+body:not(.signed-in) .theme-toggle{width:36px;height:36px;padding:8px;border:1px solid var(--border);background:var(--field);opacity:.85}
+.theme-toggle .sun-icon,.theme-toggle .moon-icon{display:block!important;position:absolute;left:8px;top:8px;width:18px;height:18px;transition:transform .35s ease,opacity .25s ease}
+.theme-toggle .sun-icon{opacity:1;transform:rotate(0deg) scale(1)}
+.theme-toggle .moon-icon{opacity:0;transform:rotate(-80deg) scale(.5)}
+:root[data-theme="light"] .theme-toggle .sun-icon{opacity:0;transform:rotate(80deg) scale(.5)}
+:root[data-theme="light"] .theme-toggle .moon-icon{opacity:1;transform:rotate(0deg) scale(1)}
+#loginForm #keyToggle:hover{background:transparent;color:var(--text)}
+#keyToggle .eye-open,#keyToggle .eye-closed{transition:transform .2s ease,opacity .15s ease}
+#loginForm input{letter-spacing:normal}
+#loginSubmit{font-weight:600;letter-spacing:normal}
+@media(prefers-reduced-motion:reduce){.theme-toggle,.theme-toggle .sun-icon,.theme-toggle .moon-icon,#keyToggle .eye-open,#keyToggle .eye-closed{transition:none}}
+
+body:not(.signed-in) .theme-toggle{border-color:color-mix(in srgb,var(--border) 35%,transparent);background:color-mix(in srgb,var(--field) 35%,transparent)}
+body:not(.signed-in) .theme-toggle:hover{border-color:color-mix(in srgb,var(--border) 65%,transparent);background:var(--field)}
+
+body:not(.signed-in) .theme-toggle{border-color:color-mix(in srgb,var(--border) 12%,transparent);background:transparent}
+body:not(.signed-in) .theme-toggle:hover{border-color:color-mix(in srgb,var(--border) 30%,transparent);background:color-mix(in srgb,var(--field) 50%,transparent)}
+.theme-morph{display:block;width:18px;height:18px;overflow:visible}
+
+/* Clearer key errors, with a restrained tint rather than an intrusive alert. */
+:root{--key-error:#ff7974}
+:root[data-theme="light"]{--key-error:#d63732}
+#loginForm input[aria-invalid="true"]{border-color:var(--key-error);background:color-mix(in srgb,var(--field) 94%,var(--key-error) 6%)}
+#loginForm input[aria-invalid="true"]:focus{outline-color:var(--key-error)}
+#loginError{color:var(--key-error);font-weight:500}
+#key[type="password"]{letter-spacing:.09em;font-size:1rem}
+#key[type="text"]{letter-spacing:normal;font-size:1rem}
+#key::placeholder{letter-spacing:normal;font-size:1rem}
+
+.theme-toggle{border-radius:12px}
+
+#loginError{font-size:.8125rem;line-height:1.45}
+
+/* The same living nucleus accompanies the user into the conversation. */
+.signed-in .chat-identity .ai-mark.hologram{width:52px;height:52px;aspect-ratio:1;transform-origin:top left;z-index:2}
+.signed-in .chat-identity .hologram::before{inset:-20%}
+.motion-preview{position:fixed;right:16px;bottom:16px;z-index:20;background:var(--field);color:var(--muted);border:1px solid var(--border);font-size:.8rem;font-weight:500;padding:10px 14px;box-shadow:0 3px 16px var(--shadow)}
+
+.compose-bottom{justify-content:flex-end}
+
+/* Codex-style composer: message above, tools and send below. */
+.signed-in main{display:flex;flex-direction:column;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.signed-in header{flex-shrink:0}
+.signed-in #chat{display:flex;flex-direction:column;flex:1}
+.signed-in #messages{flex:1;padding-bottom:24px}
+.signed-in #composer{flex-shrink:0;position:sticky;bottom:calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:5px;padding:10px;border-radius:22px;box-shadow:0 6px 24px var(--shadow);border-color:var(--border)}
+#composer:focus-within{border-color:var(--border-strong)}
+#composer textarea{width:100%;min-width:0;min-height:38px;height:38px;max-height:160px;margin:0;padding:8px 8px;resize:none;border:0;border-radius:10px;line-height:22px;background:transparent}
+#composer textarea:focus{outline:none}
+.composer-toolbar{display:flex;align-items:center;gap:4px;width:100%;min-width:0}
+.composer-control{position:relative;flex-shrink:0;min-width:0}
+#composer .composer-icon,#composer .composer-choice{display:flex;align-items:center;justify-content:center;gap:5px;height:32px;min-height:32px;padding:5px 7px;background:transparent;color:var(--muted);border:0;border-radius:9px;font-size:.75rem;font-weight:500;white-space:nowrap;line-height:1}
+#composer .composer-icon{width:32px;padding:5px}
+#composer .composer-icon:hover,#composer .composer-choice:hover{background:var(--border);color:var(--text)}
+.composer-icon svg{width:22px;height:22px}
+.composer-choice svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.composer-choice svg.permission-icon{width:15px;height:15px}
+#composer .compose-bottom{display:flex;align-items:center;margin:0 0 0 auto;padding:0;flex-shrink:0}
+#composer #send{display:grid;place-items:center;width:34px;height:34px;min-height:34px;margin:0;padding:8px;border-radius:50%;background:var(--text);color:var(--page)}
+#send svg{width:19px;height:19px}
+#composer #sendError:not(:empty){margin:0;padding:2px 8px 4px;line-height:1.4}
+.composer-menu{position:absolute;bottom:calc(100% + 14px);left:0;width:228px;max-width:calc(100vw - 50px);padding:7px;background:var(--composer-bg);border:1px solid var(--border);border-radius:15px;box-shadow:0 12px 40px var(--shadow);z-index:30;color:var(--text);font-size:.8rem;text-align:left}
+#composer .composer-menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);font-size:.8rem;font-weight:400;border-radius:9px;padding:11px 10px}
+#composer .composer-menu button:hover{background:var(--border)}
+.composer-menu strong{display:block;padding:8px 9px 3px;font-size:.8rem;font-weight:600}
+.composer-menu small,.composer-menu p{display:block;margin:0;padding:8px 9px;color:var(--muted);font-size:.73rem;line-height:1.5;white-space:normal}
+.model-menu{width:255px}
+#modelList{max-height:190px;overflow:auto}
+.model-option{padding:8px 9px;font-size:.75rem;color:var(--muted)}
+.model-option.current{color:var(--text);background:var(--field);border-radius:8px}
+.permissions-menu{left:50%;right:auto;transform:translateX(-65%);width:260px}
+.attachment-list{display:flex;gap:6px;flex-wrap:wrap;padding:2px 4px}
+.attachment-chip{display:flex;align-items:center;gap:7px;max-width:100%;padding:5px 6px 5px 10px;background:var(--field);border:1px solid var(--border);border-radius:10px;font-size:.75rem}
+.attachment-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+#composer .attachment-chip button{display:grid;place-items:center;background:transparent;color:var(--muted);border:0;border-radius:6px;width:22px;height:22px;padding:0;font-size:17px}
+.sent-attachments{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sent-attachments span{padding:4px 8px;background:var(--field);border:1px solid var(--border);border-radius:8px;font-size:.75rem;white-space:normal;overflow-wrap:anywhere}
+#composer .uploading{animation:upload-pulse 1s ease-in-out infinite}
+@keyframes upload-pulse{50%{opacity:.35}}
+@media(max-width:360px){#composer .composer-choice{font-size:.68rem;padding:5px}.composer-toolbar{gap:2px}#permissionToggle span{display:none}.model-menu{left:-35px}}
+@media(prefers-reduced-motion:reduce){#composer .uploading{animation:none;opacity:.5}}
+
+/* In-page phone keyboard; all keys use the current light or dark theme. */
+#siteKeyboard{border-top:1px solid var(--border);margin-top:4px;padding-top:4px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.keyboard-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:4px}
+#composer .keyboard-heading button{background:transparent;color:var(--muted);font-size:.7rem;font-weight:500;padding:4px;min-height:28px}
+.keyboard-row{display:flex;justify-content:center;gap:4px;margin-top:4px}
+#composer .keyboard-row button{flex:1;min-width:0;max-width:64px;height:42px;padding:0;border-radius:9px;background:var(--key-bg);color:var(--text);border:1px solid var(--border);font-size:.95rem;font-weight:500;box-shadow:0 2px 0 var(--border);touch-action:manipulation;-webkit-touch-callout:none}
+#composer .keyboard-row .keyboard-action{background:var(--key-action);font-size:.85rem;flex:1.4;max-width:80px}
+#composer .keyboard-row .keyboard-space{flex:5;max-width:none;font-size:.8rem}
+@media(max-width:900px){.signed-in #composer.keyboard-open{bottom:0;border-radius:18px 18px 0 0;padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+@media(max-width:380px){.keyboard-row{gap:3px}#composer .keyboard-row button{height:42px;font-size:1rem}.composer-toolbar{gap:2px}#permissionToggle span{display:none}}
+@media(max-height:500px) and (orientation:landscape){#composer .keyboard-row button{height:32px}.keyboard-row{margin-top:4px}#composer textarea{max-height:66px}}
+
+/* Local iPhone preview, including a narrow screen and independent scrolling. */
+html.iphone-preview{background:#101114;padding:18px 10px}
+.iphone-preview body{width:min(390px,100%);height:min(844px,calc(100dvh - 36px));margin:0 auto;border:7px solid #45474c;border-radius:46px;overflow:hidden;background:var(--page);box-shadow:0 14px 48px #0006}
+.iphone-preview body::before{content:"";position:absolute;z-index:50;top:29px;left:50%;transform:translateX(-50%);width:100px;height:23px;border-radius:20px;background:#070708;pointer-events:none}
+.iphone-preview body main,.iphone-preview body.signed-in main{width:100%;max-width:none;height:100%;min-height:0;overflow:auto;padding:32px 10px 8px;scrollbar-width:none}
+.iphone-preview header{padding:12px 0;gap:8px}
+.iphone-preview header p{font-size:.7rem}
+.iphone-preview .chat-identity{gap:8px}
+.iphone-preview #messages{min-height:150px;padding-bottom:18px}
+.iphone-preview .bubble{max-width:95%}
+.iphone-preview .connection{font-size:.75rem;padding:12px 0}
+.iphone-preview #composer.keyboard-open{bottom:-8px;border-radius:18px 18px 0 0;padding-bottom:12px}
+.iphone-preview .composer-toolbar{gap:2px}
+.iphone-preview #permissionToggle span{display:none}
+.iphone-preview .keyboard-row{gap:4px}
+.iphone-preview #composer .keyboard-row button{height:42px}
+.iphone-preview #login{min-height:100%;padding:50px 0;gap:24px}
+.iphone-preview .ai-mark.hologram{max-width:100%}
+
+/* Compact keyboard with a clear dismissal target. */
+#composer #siteKeyboard{padding-top:0}
+#composer .keyboard-row button{font-size:.9rem}
+#composer #voiceToggle[aria-pressed="true"]{background:var(--error);color:var(--page);border-radius:50%}
+.voice-status{margin:0;padding:5px 8px;color:var(--muted);font-size:.75rem;line-height:1.4}
+@media(max-width:500px){.signed-in #composer.keyboard-open{margin-left:-5px;margin-right:-5px;padding:6px 4px 8px;gap:2px}.keyboard-row{gap:4px;margin-top:3px}#composer #siteKeyboard .keyboard-row button{height:40px}}
+
+#composer #keyboardToggle[data-site-keyboard="true"]{color:var(--accent)}
+.keyboard-menu{left:0;width:240px}
+
+/* Warm accents unify the conversation, composer and internal keyboard. */
+.ownership{max-width:calc(100% - 54px);font-size:.8125rem;font-weight:400;line-height:1.45;color:var(--muted);text-wrap:balance}
+body:not(.signed-in) header{padding:18px 22px;align-items:center}
+.signed-in .ownership{display:none}
+.signed-in header{min-height:106px;padding:26px 0;gap:16px}
+.signed-in .chat-identity{gap:14px;min-width:0}
+.signed-in .avatar{width:52px;height:52px;border-radius:16px}
+.signed-in header h1{font-size:1.2rem;margin-bottom:6px}
+.signed-in header p{font-size:.8125rem}
+.signed-in .chat-identity .hologram::before{inset:0;background:radial-gradient(circle,rgba(201,171,133,.10),transparent 72%)}
+.signed-in .quiet{border-color:var(--border);border-radius:12px;min-height:44px}
+#composer textarea{caret-color:var(--accent)}
+#composer:focus-within{border-color:color-mix(in srgb,var(--accent) 50%,var(--border))}
+#composer #send{background:var(--accent);color:var(--accent-text)}
+#composer #send:hover{background:color-mix(in srgb,var(--accent) 85%,var(--text))}
+.bubble.user{border:1px solid color-mix(in srgb,var(--accent) 18%,var(--border))}
+#composer #siteKeyboard{margin-top:8px;padding-top:6px;border-color:var(--border)}
+#composer .keyboard-row button{box-shadow:0 1px 0 var(--border);transition:background-color .12s ease}
+@media(max-width:500px){
+ body:not(.signed-in) header{padding:16px}
+ .ownership{font-size:.75rem;max-width:245px}
+ .signed-in header{min-height:98px;padding:23px 0;gap:10px}
+ .signed-in .chat-identity{gap:10px}
+ .signed-in header p{font-size:.75rem}
+ .signed-in .header-actions{gap:6px}
+ .signed-in #logout{padding:8px 10px;font-size:.8125rem}
+}
+.iphone-preview.signed-in header,.iphone-preview .signed-in header{min-height:90px;padding:19px 0}
+@media(prefers-reduced-motion:reduce){#composer .keyboard-row button{transition:none}}
+
+/* Keep the microphone beside send and leave room above the internal keyboard. */
+#composer .compose-bottom{gap:8px}
+#composer #siteKeyboard{margin-top:2px;padding-top:2px}
+#composer .keyboard-heading button{min-height:26px;padding:3px}
+#composer #siteKeyboard .keyboard-row button{height:36px}
+@media(max-height:500px){#composer #siteKeyboard .keyboard-row button{height:28px}}
+.dictating{overflow:hidden}
+.voice-screen{position:fixed;inset:0;z-index:100;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:18px;padding:max(26px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));background:var(--page);color:var(--text);overflow-y:auto;text-align:center;overscroll-behavior:contain}
+.voice-screen h2{font-size:1.35rem;margin:18px 0 0}
+#voiceScreenStatus{max-width:440px;min-height:3em;margin:0;color:var(--muted);line-height:1.5}
+.voice-orb{--voice-level:0;flex-shrink:0;display:grid;place-items:center;width:150px;height:150px;margin:20px;border:1px solid var(--accent);border-radius:50%;transform:scale(calc(1 + var(--voice-level)*.24));box-shadow:0 0 calc(8px + var(--voice-level)*50px) color-mix(in srgb,var(--accent) 35%,transparent)}
+.voice-orb span{width:70px;height:70px;border-radius:50%;background:var(--accent);opacity:calc(.35 + var(--voice-level)*.65);transform:scale(calc(1 + var(--voice-level)*.6))}
+.voice-meter-status,.voice-hint{font-size:.8rem;line-height:1.5;color:var(--muted);margin:0;max-width:440px}
+.voice-transcript{flex:1;width:100%;max-width:620px;min-height:80px;font-size:1.25rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+#voiceFinish{min-height:48px;width:min(100%,340px)}
+@media(prefers-reduced-motion:reduce){.voice-orb,.voice-orb span{transform:none}.voice-orb{box-shadow:none}}
+@media(max-height:500px){.voice-screen{gap:8px}.voice-orb{width:70px;height:70px;margin:4px}.voice-orb span{width:36px;height:36px}.voice-screen h2{margin:0}.voice-transcript{min-height:40px}}
+
+.chat-picker{margin-top:14px;max-width:520px;background:var(--field);border:1px solid var(--border);border-radius:10px}
+.chat-picker summary{min-height:44px;padding:11px 12px;color:var(--muted);font-size:.9rem;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}
+.chat-picker summary strong{margin-left:8px;color:var(--text)}
+.chat-picker summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+.chat-picker summary[aria-disabled="true"]{opacity:.5;cursor:wait}
+.chat-picker ul{margin:0;padding:0 6px 6px;list-style:none}
+.chat-picker p{margin:0;padding:4px 12px 10px;color:var(--muted);font-size:.875rem}
+.chat-picker p:empty,.chat-picker ul:empty{display:none}
+.chat-picker button{width:100%;min-height:44px;padding:8px 12px;text-align:left;font-size:.9rem;font-weight:400;line-height:1.4;color:var(--text);background:transparent;overflow-wrap:anywhere}
+
+#newChatForm{display:flex;gap:8px;padding:8px;min-width:0}#newChatName{min-width:0;flex:1;font-size:16px;padding:10px}#newChatSubmit{flex-shrink:0;font-size:.8rem;padding:10px}
+
+/* Conversation styling follows the Codex chat on this Mac. */
+:root{--accent:#d9d9d9;--accent-text:#202020;--user-bg:#242424;--user-text:#ececec;--assistant-bg:transparent;--composer-bg:#222;--border:#353535;--field:#262626}
+:root[data-theme="light"]{--accent:#333;--accent-text:#fff;--user-bg:#f0f0f0;--user-text:#202020;--assistant-bg:transparent;--composer-bg:#f4f4f4;--border:#ddd;--field:#fff}
+.signed-in .ai-mark{display:none}.signed-in .chat-identity .avatar{display:none}.signed-in header{padding:18px 0;border-bottom:0}.signed-in .chat-identity h1{font-size:1rem}.signed-in .chat-identity p{display:none}
+.bubble.assistant{border:0;border-radius:0;padding:12px 4px;background:transparent;max-width:100%}.bubble.user{background:var(--user-bg);color:var(--user-text);border-radius:22px;padding:13px 18px}.bubble .meta{font-size:.72rem}.signed-in #composer{border-radius:24px;padding:12px;box-shadow:none;background:var(--composer-bg)}#composer #send{background:#ececec;color:#202020}.connection{font-size:.75rem;opacity:.75}.chat-picker{font-size:.85rem}.chat-picker summary{border-radius:10px}
+.ai-controls{position:relative;min-width:0;flex:1}.ai-controls summary{list-style:none;display:flex;align-items:center;gap:5px;padding:8px 3px;cursor:pointer;font-size:.72rem;color:var(--muted);min-width:0}.ai-controls summary::-webkit-details-marker{display:none}#aiLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.ai-panel{position:absolute;bottom:calc(100% + 16px);left:-28px;z-index:40;background:var(--composer-bg);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 30px var(--shadow);padding:16px;width:285px;max-width:calc(100vw - 40px);display:grid;gap:8px;text-align:left}.ai-panel label{font-size:.78rem;color:var(--muted)}.ai-panel select{min-width:0;width:100%;padding:9px;color:var(--text);background:var(--field);border:1px solid var(--border);border-radius:8px;font:inherit;font-size:16px}#aiStatus{font-size:.75rem;color:var(--muted);line-height:1.5;margin:2px 0}#aiApply{font-size:.8rem}.approval-card{border:1px solid var(--border);border-radius:14px;padding:16px;margin:12px 0;background:var(--field)}.approval-card pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem}.approval-card button{margin:4px;font-size:.8rem}
+
+/* Phone panel repair: separate controls, visible text and touch dismissal. */
+.connection{display:none!important}#newChatName{color:var(--text)!important;background:var(--field)!important;caret-color:var(--text);-webkit-text-fill-color:var(--text);opacity:1;min-height:48px;width:100%;font-size:16px}#newChatForm{display:grid;grid-template-columns:minmax(0,1fr);padding:12px;gap:10px}#newChatSubmit{width:100%;min-height:44px}.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;font-size:.9rem}.panel-heading button{padding:10px;background:transparent;color:var(--muted);font-size:.8rem;min-height:44px}.setting-control{position:relative;min-width:0}.setting-control summary{list-style:none;cursor:pointer;min-height:38px;display:flex;align-items:center;gap:7px;padding:6px;color:var(--muted);font-size:.74rem}.setting-control summary::-webkit-details-marker{display:none}#aiControls{flex:1}#aiLabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}#permissionToggle{font-size:24px;width:36px;justify-content:center}.settings-popover{position:fixed;left:50%;bottom:max(105px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));max-height:65dvh;overflow:auto;overscroll-behavior:contain;z-index:60;border:1px solid var(--border);border-radius:20px;padding:18px;background:var(--composer-bg);box-shadow:0 16px 70px #0006}#modelCurrent{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--field);color:var(--text);padding:14px;text-align:left}#modelChoices{max-height:40dvh;overflow:auto;margin-top:10px}#modelChoices button,#permissionChoices button{display:block;width:100%;min-height:48px;background:transparent;color:var(--text);text-align:left;border-radius:10px;font-size:.9rem}#effortPanel{padding-top:20px}#effortRange{width:100%;accent-color:var(--text);padding:0;margin:18px 0 8px;min-height:36px}#effortValue{display:block;text-align:center;font-size:.95rem}#effortTicks{display:flex;justify-content:space-between;gap:3px;font-size:.61rem;color:var(--muted);margin-top:10px}#aiStatus,#permissionStatus{font-size:.78rem;line-height:1.5;color:var(--muted)}#chatPicker[open]{position:relative;z-index:65;border-radius:18px;padding:12px;background:var(--composer-bg);border:1px solid var(--border)}#chatChoices{max-height:35dvh;overflow:auto}#archiveChat{margin:10px;min-height:44px}#chatToggle{min-height:44px}#attachToggle{font-size:25px}
+
+#chatPicker[open]{max-height:calc(var(--visible-height,100dvh) - 30px);overflow:auto;overscroll-behavior:contain}.new-chat-editing #chatChoices,.new-chat-editing #archiveChat{display:none}.setting-control summary{min-width:0}#aiLabel{min-width:0;max-width:100%}.setting-control summary>span[aria-hidden]{flex-shrink:0}#chatChoices button{overflow-wrap:anywhere}#newChatName::placeholder{-webkit-text-fill-color:var(--muted);color:var(--muted)}
+
+#openNewChat{display:block;min-height:44px;margin:10px;width:calc(100% - 20px);text-align:left}.new-chat-actions{display:flex;justify-content:flex-end;gap:10px}.new-chat-actions #newChatSubmit{width:auto;min-width:90px}#newChatForm[hidden]{display:none!important}
+
+/* Compact settings occupy their own row above the composer, never overlay messages. */
+.signed-in main{height:var(--visible-height,100dvh);min-height:0;overflow:hidden;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.signed-in #chat{min-height:0;overflow:hidden}.signed-in #messages{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;scrollbar-width:thin}
+.signed-in #composer{position:relative;bottom:auto;margin:0;flex-shrink:0}
+.iphone-preview body.signed-in main{height:100%;min-height:0;overflow:hidden}.iphone-preview .signed-in #messages{min-height:0}
+#inlineSettings:empty{display:none}.settings-popover{position:static;left:auto;bottom:auto;transform:none;width:100%;max-height:min(210px,32dvh);overflow:auto;z-index:auto;box-shadow:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:8px 0 0;margin-top:3px}
+#modelCurrent{padding:8px 10px;min-height:36px;font-size:.82rem;border-radius:9px}#effortPanel{padding-top:8px}#effortPanel label{font-size:.72rem;color:var(--muted)}#effortRange{margin:4px 0 0;min-height:28px}#effortValue{font-size:.8rem}#effortTicks{margin-top:4px;font-size:.58rem}#modelChoices{max-height:145px;margin-top:4px}#modelChoices button,#permissionChoices button{min-height:38px;padding:8px 10px;font-size:.82rem;border-radius:8px}#aiStatus,#permissionStatus{font-size:.7rem;line-height:1.4;margin:6px 2px 0;max-height:3em;overflow:auto}#aiStatus:empty,#permissionStatus:empty{display:none}
+#chatPicker{flex-shrink:0}.signed-in header{flex-shrink:0}
+
+#aiToggle{font-size:.8rem}#effortPanel{padding-top:5px}#effortRange{margin:2px 0 0}#effortValue{margin-top:2px}
+
+/* Minimal chat launcher, recent conversations and selected-row outline. */
+#chatPicker:not([open]){align-self:flex-start;width:auto;background:transparent;border-color:transparent;margin-top:5px}#chatToggle{display:flex;align-items:center;gap:7px;list-style:none;padding:8px 10px;color:var(--text);font-size:.88rem}#chatToggle::-webkit-details-marker{display:none}#chatToggle svg{flex-shrink:0}#chatPicker[open]{width:100%;max-width:520px;max-height:min(52dvh,calc(var(--visible-height,100dvh) - 140px));padding:6px}#chatChoices{max-height:min(30dvh,260px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding:4px 6px}#chatChoices li{margin:4px 0}#chatChoices button{border:1px solid transparent;border-radius:10px;padding:9px 10px;min-height:44px}#chatListStatus:empty{display:none}
+
+/* Light, consistent selection treatment across chat and settings lists. */
+#chatPicker[open]{width:min(100%,340px);max-width:340px;align-self:flex-start;max-height:min(44dvh,calc(var(--visible-height,100dvh) - 140px));padding:4px;border-radius:14px}#chatChoices{max-height:min(22dvh,180px);padding:2px 4px}#chatChoices li{margin:2px 0}#chatChoices button,#modelChoices button,#permissionChoices button{font-weight:400;font-size:.82rem;border:1px solid transparent;border-radius:8px}#chatChoices button{padding:7px 9px}#chatPicker #openNewChat,#chatPicker #archiveChat{font-size:.82rem;margin:5px 6px;width:calc(100% - 12px)}#newChatForm{padding:8px}
+
+/* Header: chat icon on the left, smaller appearance and logout controls. */
+body:not(.signed-in) #chatToggle{display:none}.signed-in #workspaceIdentity{display:none!important}#chatPicker:not([open]){display:none}header #chatToggle{display:flex;align-items:center;justify-content:center;width:32px;min-width:32px;height:32px;min-height:32px;padding:6px;background:transparent;border:0;border-radius:8px;color:var(--muted)}header #chatToggle svg{width:20px;height:20px}.signed-in .header-actions{gap:6px}.signed-in #themeToggle{width:30px;height:30px;padding:6px}.signed-in #themeToggle svg{width:17px;height:17px}.signed-in #logout{min-height:30px;padding:5px 8px;border-radius:9px;font-size:.74rem;font-weight:400}.signed-in header{padding:13px 0;min-height:0}
+
+/* Quiet outlines, message time below the content, balanced header icons. */
+:root,:root[data-theme="light"]{--border:color-mix(in srgb,var(--text) 6%,transparent);--border-strong:color-mix(in srgb,var(--text) 10%,transparent)}
+.bubble.user{border-color:transparent}.signed-in #composer{border-color:var(--border)}#composer:focus-within{border-color:var(--border-strong)}.bubble.user .message-time{display:block;text-align:right;margin:5px 0 0;font-size:.65rem;line-height:1.2;font-weight:400;color:var(--muted);white-space:nowrap}.sent-attachments{margin-bottom:3px}
+.signed-in header .header-actions{align-items:center;gap:6px}.signed-in header #themeToggle,.signed-in header #logout{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;min-width:34px;min-height:34px;padding:7px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);opacity:1}.signed-in header #themeToggle svg,.signed-in header #logout svg{width:19px;height:19px;display:block}.signed-in header #themeToggle:hover,.signed-in header #logout:hover{background:color-mix(in srgb,var(--text) 4%,transparent);color:var(--text)}
+
+#newChatForm>label{font-size:.68rem;font-weight:400;color:var(--muted);line-height:1.3}
+
+#newChatForm .new-chat-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#newChatForm .new-chat-actions button{width:100%;min-width:0;min-height:40px;margin:0;padding:9px 12px;border:1px solid transparent;border-radius:10px;font-size:.82rem;font-weight:400;line-height:1.3;text-align:center}#newChatForm #cancelNewChat{background:color-mix(in srgb,var(--text) 4%,transparent);color:var(--text)}#newChatForm #newChatSubmit{background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text)}
+
+/* No intermediate chat-list status, including older cached client messages. */
+#chatListStatus{display:none!important}#chatListStatus[data-error="true"]{display:block!important}
+
+/* Shared page-wide border and selected-state palette. */
+:root,:root[data-theme="light"]{--ui-line:color-mix(in srgb,var(--text) 4%,transparent);--ui-selected:color-mix(in srgb,var(--text) 3%,transparent);--border:var(--ui-line);--border-strong:var(--ui-line)}
+.bubble.user,.signed-in #composer,#composer:focus-within,#chatPicker[open],.approval-card,.settings-popover,input,textarea,select,.quiet{border-color:var(--ui-line)}
+#chatChoices button:hover,#modelChoices button:hover,#permissionChoices button:hover,.signed-in header #themeToggle:hover,.signed-in header #logout:hover{background:var(--ui-selected);border-color:transparent}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible,.chat-picker summary:focus-visible{outline:2px solid color-mix(in srgb,var(--text) 25%,transparent);outline-offset:2px}
+
+.signed-in header #themeToggle,.signed-in header #logout{border-color:var(--ui-line)}
+
+/* One selection treatment for the actual chat controls, including the launcher. */
+:root,:root[data-theme="light"]{--ui-line:color-mix(in srgb,var(--text) 2%,transparent);--ui-selected:color-mix(in srgb,var(--text) 2%,transparent);--border:var(--ui-line);--border-strong:var(--ui-line)}
+.bubble.user{border-color:transparent}
+body.signed-in :is(#chatToggle,#aiToggle,#permissionToggle,#themeToggle,#logout,#modelCurrent,#chatChoices button,#modelChoices button,#permissionChoices button){border:1px solid transparent;border-radius:8px;box-shadow:none;background:transparent;color:var(--muted);font-weight:400;outline:none}
+body.signed-in :is(#chatToggle,#aiToggle,#permissionToggle,#themeToggle,#logout){min-height:34px;height:34px;padding:6px}
+body.signed-in :is(#chatToggle,#aiToggle,#permissionToggle,#themeToggle,#logout,#modelCurrent,#chatChoices button,#modelChoices button,#permissionChoices button):is([aria-expanded="true"],[aria-current="true"],[aria-pressed="true"],[aria-selected="true"],:hover){background:var(--ui-selected);border-color:transparent;color:var(--text);box-shadow:none;font-weight:400}
+body.signed-in :is(#chatChoices button,#modelChoices button,#permissionChoices button):disabled{opacity:1;color:var(--muted)}
+body.signed-in :is(#chatChoices button,#modelChoices button,#permissionChoices button):is([aria-current="true"],[aria-pressed="true"]):disabled{color:var(--text)}
+input:focus,textarea:focus,button:focus,summary:focus{outline:none}
+body :is(button,summary,input,textarea,select):focus-visible{outline:1px solid color-mix(in srgb,var(--text) 18%,transparent);outline-offset:2px}
+
+body.signed-in :is(#chatToggle,#aiToggle,#permissionToggle,#themeToggle,#logout,#modelCurrent,#chatChoices button,#modelChoices button,#permissionChoices button):focus-visible{outline:1px solid color-mix(in srgb,var(--text) 18%,transparent);outline-offset:2px}
+
+/* Keep the composer inside Safari's visible area while its keyboard is open. */
+html.chat-open,html.chat-open body{overflow:hidden;overscroll-behavior:none}
+html.chat-open body.signed-in main{position:fixed;top:var(--viewport-top,0px);left:0;right:0;width:100%;height:var(--visible-height,100dvh);min-height:0;margin:0 auto;overflow:hidden}
+html.chat-open #chat{min-height:0}html.chat-open #messages{overflow-y:auto;overflow-anchor:none;min-height:0}
+#composer textarea{font-size:16px;max-height:min(160px,22dvh)}
+html.iphone-preview.chat-open body.signed-in main{position:relative;top:auto;left:auto;right:auto;height:100%;width:100%}
+
+/* Only outgoing message bubbles use the brighter surface. */
+body.signed-in{
+ --text:#ececec;
+ --muted:#a6a6a6;
+ --user-text:var(--text);
+ color:var(--text);
+ --chat-user-message:#252628;
+ --chat-controls:#18191b;
+ --page:var(--chat-controls);
+ --composer-bg:var(--chat-controls);
+ --field:var(--chat-controls);
+ --user-bg:var(--chat-user-message);
+ background:var(--chat-controls);
+}
+:root[data-theme="light"] body.signed-in{
+ --text:#242424;
+ --muted:#626262;
+ --chat-user-message:#fafafa;
+ --chat-controls:#e5e7ea;
+}
+body.signed-in main,body.signed-in header{background:var(--chat-controls)}
+body.signed-in #messages{
+ background:var(--chat-controls);
+}
+body.signed-in .bubble.assistant{background:transparent}
+body.signed-in #composer,body.signed-in #chatPicker[open],body.signed-in .settings-popover,body.signed-in .approval-card{background:var(--chat-controls)}
+
+/* Slightly more compact messages, retaining the phone input size. */
+body.signed-in #messages{
+ gap:16px;
+ margin-bottom:6px;
+ padding-bottom:20px;
+ scroll-padding-block:15px 20px;
+ -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6px,#000 calc(100% - 10px),transparent);
+ mask-image:linear-gradient(to bottom,transparent,#000 6px,#000 calc(100% - 10px),transparent);
+}
+body.signed-in #messages > .bubble{flex-shrink:0;min-width:0}
+body.signed-in .bubble{font-size:.9375rem;line-height:1.5}
+body.signed-in .bubble.user{padding:11px 15px;border-radius:20px}
+body.signed-in .bubble.assistant{padding:10px 4px}
+body.signed-in #messages > .bubble.user + .bubble.assistant,
+body.signed-in #messages > .bubble.assistant + .bubble.user{margin-top:3px}
+
+/* One primary text color and one secondary gray, without stacked opacity. */
+body.signed-in :is(#modelCurrent,#chatChoices button,#modelChoices button,#permissionChoices button){color:var(--text)}
+body.signed-in :is(.meta,.message-time){color:var(--muted);opacity:1}
+body.signed-in #composer textarea{color:var(--text);caret-color:var(--text)}
+body.signed-in :is(input,textarea)::placeholder{color:var(--muted);opacity:1}
+
+/* Shared scrollbars for every scrollable chat surface. */
+body.signed-in{--scroll-thumb:color-mix(in srgb,var(--muted) 75%,var(--chat-controls))}
+body.signed-in,body.signed-in *{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) transparent}
+body.signed-in::-webkit-scrollbar,body.signed-in *::-webkit-scrollbar{width:5px;height:5px}
+body.signed-in::-webkit-scrollbar-track,body.signed-in *::-webkit-scrollbar-track{background:transparent}
+body.signed-in::-webkit-scrollbar-thumb,body.signed-in *::-webkit-scrollbar-thumb{background:var(--scroll-thumb);border:0;border-radius:999px}
+body.signed-in::-webkit-scrollbar-thumb:hover,body.signed-in *::-webkit-scrollbar-thumb:hover{background:var(--muted)}
+body.signed-in::-webkit-scrollbar-corner,body.signed-in *::-webkit-scrollbar-corner{background:transparent}
+body.signed-in .settings-popover{display:flex;flex-direction:column}
+body.signed-in #modelChoices{min-height:0;flex:0 1 auto}
+body.signed-in #modelCurrent,body.signed-in #effortPanel,body.signed-in #aiStatus,body.signed-in #permissionStatus{flex-shrink:0}
+html.chat-open{background:#18191b}
+html.chat-open[data-theme="light"]{background:#e5e7ea}
+
+/* Keep the two surfaces consistent through attachments, forms and errors. */
+body.signed-in{
+ --ui-line:color-mix(in srgb,var(--text) 2%,transparent);
+ --ui-selected:color-mix(in srgb,var(--text) 2%,transparent);
+ --border:var(--ui-line);--border-strong:var(--ui-line);
+}
+body.signed-in #composer #send{background:var(--text);color:var(--chat-controls)}
+body.signed-in #composer #send:hover{background:var(--text)}
+body.signed-in #newChatForm :is(#cancelNewChat,#newChatSubmit),body.signed-in .approval-card button{background:transparent;color:var(--text);border:1px solid var(--ui-line);font-weight:400}
+body.signed-in #newChatForm :is(#cancelNewChat,#newChatSubmit):hover,body.signed-in .approval-card button:hover{background:var(--ui-selected)}
+body.signed-in .sent-attachments span{background:transparent}
+body.signed-in #attachmentList{max-height:min(112px,18dvh);min-height:0;flex-shrink:0;overflow:auto;overscroll-behavior:contain}
+body.signed-in .attachment-chip{min-width:0}
+body.signed-in .attachment-chip span{min-width:0;flex:1}
+body.signed-in #composer .attachment-chip button{flex-shrink:0}
+body.signed-in #approvalRequests{flex:0 0 auto;min-height:0;max-height:min(180px,24dvh);overflow:auto;overscroll-behavior:contain}
+body.signed-in .approval-card pre{max-height:100px;overflow:auto}
+body.signed-in .setting-control summary[aria-disabled="true"],body.signed-in #chatToggle[aria-disabled="true"]{cursor:wait}
+body.signed-in .connection[data-error="true"]{display:block!important;opacity:1;color:var(--error);padding:6px 4px;margin:0;font-size:.78rem;line-height:1.4;flex-shrink:0}
+body.signed-in{--accent:var(--text);--accent-text:var(--chat-controls)}
+body.signed-in #composer{max-height:calc(var(--visible-height,100dvh) - 80px);overflow-y:auto;overscroll-behavior:contain}
+body.signed-in #composer textarea{max-height:min(160px,calc(var(--visible-height,100dvh)*.22));flex-shrink:0}
+body.signed-in .composer-toolbar{flex-shrink:0}
+body.signed-in #attachmentList{max-height:min(112px,calc(var(--visible-height,100dvh)*.18))}
+body.signed-in #approvalRequests{flex-shrink:1;max-height:min(180px,calc(var(--visible-height,100dvh)*.24))}
+body.signed-in .settings-popover{max-height:min(210px,calc(var(--visible-height,100dvh)*.32))}
+body.signed-in #voiceFinish{background:var(--text);color:var(--chat-controls)}
+body.signed-in{--chat-edge:22px}
+@media(max-width:500px){body.signed-in{--chat-edge:15px}}
+body.signed-in main{padding-left:max(var(--chat-edge),env(safe-area-inset-left,0px));padding-right:max(var(--chat-edge),env(safe-area-inset-right,0px))}
+body.signed-in header{padding-top:calc(13px + env(safe-area-inset-top,0px))}
+body.signed-in #composer{max-height:calc(var(--visible-height,100dvh) - 80px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+body.signed-in #messages > *{flex-shrink:0}
+body.signed-in ::selection{background:var(--text);color:var(--chat-controls)}
+/* When the keyboard leaves little height, content yields to the input/tools. */
+body.signed-in #messages{padding-top:clamp(0px,calc((var(--visible-height,100dvh) - 260px)*.1),15px);padding-bottom:clamp(0px,calc((var(--visible-height,100dvh) - 260px)*.1),20px)}
+body.signed-in #attachmentList{flex-shrink:1}
+body.signed-in #composer textarea{flex-shrink:1}
+
+/* Full access remains visible when the permissions menu is closed or hovered. */
+body.signed-in{--full-access-color:#c9bc91}
+:root[data-theme="light"] body.signed-in{--full-access-color:#89764b}
+body.signed-in #permissionToggle[data-mode="full"] svg{color:var(--full-access-color)}
+/* Preserve yellow through disabled/selected/loading states, including Safari. */
+body.signed-in #permissionPanel #permissionChoices button[data-mode="full"]{color:var(--full-access-color);-webkit-text-fill-color:var(--full-access-color);opacity:1}
+
+/* Compact approval cards share the conversation's typography and controls. */
+body.signed-in .approval-card{padding:12px;margin:6px 0;border-radius:12px;font-size:.82rem;line-height:1.45;color:var(--text)}
+body.signed-in .approval-card>strong{font-size:.84rem;font-weight:500}
+body.signed-in .approval-card p{margin:6px 0;overflow-wrap:anywhere}
+body.signed-in .approval-reason{color:var(--muted)}
+body.signed-in .approval-details{margin:8px 0;color:var(--muted)}
+body.signed-in .approval-details summary{cursor:pointer;font-size:.76rem;padding:5px 0}
+body.signed-in .approval-details pre{font-size:.72rem;max-height:85px;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+body.signed-in .approval-actions{display:flex;gap:8px;margin-top:10px}
+body.signed-in .approval-actions button{flex:1;min-height:38px;margin:0;padding:8px 12px;border-radius:8px;font-size:.8rem}
+body.signed-in .approval-actions button:focus-visible{outline:1px solid var(--text);outline-offset:2px}
+
+/* Approval tray sits below the conversation, above the composer, without overlap. */
+body.signed-in #approvalRequests{flex:0 1 auto;min-height:0;max-height:min(320px,calc(var(--visible-height,100dvh)*.38));overflow:auto;margin:0 0 10px;scrollbar-width:none}
+body.signed-in #approvalRequests::-webkit-scrollbar{display:none}
+body.signed-in .approval-card{display:flex;flex-direction:column;gap:9px;min-height:0;max-height:min(290px,calc(var(--visible-height,100dvh)*.36));margin:0;padding:12px;border:1px solid var(--ui-line);border-radius:14px;background:var(--chat-controls);box-shadow:none}
+body.signed-in .approval-card+.approval-card{margin-top:8px}
+body.signed-in .approval-card>strong{flex-shrink:0;font-size:.8rem;font-weight:500;color:var(--text)}
+body.signed-in .approval-body{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+body.signed-in .approval-body::-webkit-scrollbar{display:none}
+body.signed-in .approval-card .approval-summary{margin:0;font-size:.82rem;line-height:1.45;color:var(--text)}
+body.signed-in .approval-details{margin:6px 0 0}
+body.signed-in .approval-details summary{min-height:32px;padding:7px 0}
+body.signed-in .approval-details pre{max-height:none;margin:4px 0 0;overflow:visible}
+body.signed-in .approval-actions{flex-shrink:0;gap:10px;margin:0}
+body.signed-in .approval-actions button{min-height:44px;border-radius:10px}
+
+/* Shared icon scale and alignment across the header, composer, and access field. */
+:root{--chat-icon-size:19px;--chat-icon-stroke:1.6}
+body.signed-in header :is(#chatToggle,#themeToggle,#logout),
+body.signed-in #composer :is(#attachToggle,#permissionToggle,#voiceToggle,#send){display:grid;place-items:center;box-sizing:border-box;flex:0 0 34px;width:34px;min-width:34px;height:34px;min-height:34px;padding:6px;line-height:1}
+body.signed-in header :is(#chatToggle,#themeToggle,#logout) svg,
+body.signed-in #composer :is(#attachToggle,#permissionToggle,#voiceToggle,#send) svg,
+#keyToggle svg,body.signed-in #composer .attachment-chip button svg{display:block;flex-shrink:0;width:var(--chat-icon-size);height:var(--chat-icon-size);stroke-width:var(--chat-icon-stroke);stroke-linecap:round;stroke-linejoin:round}
+body.signed-in header :is(#chatToggle,#themeToggle,#logout) svg [stroke-width]{stroke-width:var(--chat-icon-stroke)}
+
+/* A single, slightly smaller reading size for chat text and controls. */
+body.signed-in{--chat-text-size:14.5px}
+body.signed-in :is(header,#chat,#voiceScreen),
+body.signed-in :is(header,#chat,#voiceScreen) :where(p,span,strong,em,b,i,small,div,article,section,button,label,summary,output,pre,code,h1,h2,h3,h4,li,a){font-size:var(--chat-text-size)!important}
+/* iPhone input fields retain the native minimum to avoid focus auto-zoom. */
+body.signed-in :is(#text,#newChatName){font-size:16px!important}
+
+/* A quieter chat menu: narrow list and one compact action row. */
+body.signed-in #chatPicker[open]{width:min(100%,320px);max-width:320px;max-height:min(40dvh,calc(var(--visible-height,100dvh) - 150px));margin-top:4px;margin-bottom:6px;padding:5px;border-radius:12px;box-shadow:none;border-color:var(--ui-line);overflow:auto;overscroll-behavior:contain}
+body.signed-in #chatChoices{max-height:min(20dvh,168px);padding:0 2px;scroll-padding:4px}
+body.signed-in #chatChoices li{margin:1px 0}
+body.signed-in #chatChoices button{min-height:42px;padding:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.signed-in .chat-menu-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:5px;padding-top:4px;border-top:1px solid var(--ui-line)}
+body.signed-in #chatPicker .chat-menu-actions :is(#openNewChat,#archiveChat){width:100%;min-height:42px;margin:0;padding:8px 6px;text-align:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted)}
+body.signed-in #chatPicker .chat-menu-actions button:hover{background:var(--ui-selected);color:var(--text)}
+body.signed-in #chatPicker.new-chat-editing .chat-menu-actions{display:none}
+body.signed-in #chatPicker #newChatForm{padding:6px;gap:8px}
+
+/* Keep the compact chat menu centered within the conversation. */
+body.signed-in #chatPicker[open]{align-self:center;margin-left:auto;margin-right:auto}
+
+/* Approvals follow the compact, centered chat menu. */
+body.signed-in #approvalRequests{align-self:center;width:min(100%,320px);max-width:320px;max-height:min(240px,calc(var(--visible-height,100dvh)*.32));margin:0 auto 6px}
+body.signed-in .approval-card{max-height:min(220px,calc(var(--visible-height,100dvh)*.30));padding:8px;gap:6px;border-radius:12px;border-color:var(--ui-line);background:var(--chat-controls);box-shadow:none}
+body.signed-in .approval-card>strong{font-weight:400;color:var(--muted)}
+body.signed-in .approval-card+.approval-card{margin-top:6px}
+body.signed-in .approval-details{margin-top:3px}
+body.signed-in .approval-details summary{min-height:30px;padding:5px 0}
+body.signed-in .approval-actions{gap:6px;margin:0;padding-top:4px;border-top:1px solid var(--ui-line)}
+body.signed-in .approval-actions button{min-height:44px;padding:8px 6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-weight:400}
+body.signed-in .approval-actions button:hover{background:var(--ui-selected);color:var(--text)}
+
+/* Discreet, unlabeled marks for the model’s available reasoning levels. */
+body.signed-in #effortMarks{display:flex;justify-content:space-between;height:3px;margin:-1px 8px 4px;pointer-events:none}
+body.signed-in #effortMarks span{display:block;width:1px;height:3px;background:color-mix(in srgb,var(--muted) 45%,transparent);border-radius:1px}
+
+/* Overlay the marks on the track without adding a separate row. */
+body.signed-in .effort-slider{position:relative;height:28px}
+body.signed-in #effortRange{display:block;height:28px;min-height:28px;margin:0}
+body.signed-in #effortMarks{position:absolute;top:50%;left:8px;right:8px;height:3px;margin:0;transform:translateY(-50%);pointer-events:none}
+body.signed-in #effortValue{margin-top:3px}
+
+/* Dual-tone marks stay above the native track and contrast with either fill. */
+body.signed-in .effort-slider{isolation:isolate}
+body.signed-in #effortRange{position:relative;z-index:0}
+body.signed-in #effortMarks{z-index:1}
+body.signed-in #effortMarks span{background:#353535;mix-blend-mode:normal;opacity:1;box-shadow:0 0 0 .5px #f5f5f5}
+
+/* Explicit thumb geometry keeps every mark centered at the corresponding step. */
+body.signed-in .effort-slider{--effort-thumb-size:18px}
+body.signed-in #effortRange{appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;cursor:pointer}
+body.signed-in #effortRange::-webkit-slider-runnable-track{height:4px;border-radius:3px;background:linear-gradient(to right,var(--text) var(--effort-progress,0%),color-mix(in srgb,var(--text) 22%,transparent) var(--effort-progress,0%))}
+body.signed-in #effortRange::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--effort-thumb-size);height:var(--effort-thumb-size);margin-top:-7px;border:0;border-radius:50%;background:var(--text);box-shadow:none}
+body.signed-in #effortRange::-moz-range-track{height:4px;border-radius:3px;background:linear-gradient(to right,var(--text) var(--effort-progress,0%),color-mix(in srgb,var(--text) 22%,transparent) var(--effort-progress,0%))}
+body.signed-in #effortRange::-moz-range-thumb{width:var(--effort-thumb-size);height:var(--effort-thumb-size);border:0;border-radius:50%;background:var(--text);box-shadow:none}
+body.signed-in #effortMarks{display:block;left:calc(var(--effort-thumb-size)/2);right:calc(var(--effort-thumb-size)/2)}
+body.signed-in #effortMarks span{position:absolute;top:0;transform:translateX(-50%)}
+
+/* Both menus share these exact visual rules. Keep scrolling limits task-specific. */
+body.signed-in :is(#chatPicker[open],#approvalRequests .approval-card){font-size:var(--chat-text-size)!important;box-sizing:border-box;width:100%;max-width:320px;align-self:center;padding:5px;border:1px solid var(--ui-line);border-radius:12px;background:var(--chat-controls);color:var(--text);box-shadow:none;gap:0;line-height:1.4}
+body.signed-in #chatPicker[open],body.signed-in #approvalRequests{margin:0 auto 6px}
+body.signed-in :is(#chatChoices,#approvalRequests .approval-body){padding:0 2px}
+body.signed-in #approvalRequests .approval-summary{margin:0;padding:8px;line-height:1.4}
+body.signed-in #approvalRequests .approval-details{margin:0}
+body.signed-in #approvalRequests .approval-details summary{padding:7px 8px}
+body.signed-in :is(#chatPicker .chat-menu-actions,#approvalRequests .approval-actions){display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0 0;padding:4px 0 0;border-top:1px solid var(--ui-line)}
+body.signed-in :is(#chatPicker .chat-menu-actions :is(#openNewChat,#archiveChat),#approvalRequests .approval-actions button){box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:8px 6px;text-align:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-weight:400;line-height:1.4}
+body.signed-in :is(#chatPicker .chat-menu-actions :is(#openNewChat,#archiveChat),#approvalRequests .approval-actions button):hover{background:var(--ui-selected);color:var(--text)}
+body.signed-in :is(#chatPicker .chat-menu-actions :is(#openNewChat,#archiveChat),#approvalRequests .approval-actions button):focus-visible{outline:1px solid color-mix(in srgb,var(--text) 18%,transparent);outline-offset:2px}
+
+/* A slightly smaller model label with a crisp, consistent disclosure icon. */
+body.signed-in #composer :is(#aiLabel,#modelCurrent,#modelCurrentLabel){font-size:14px!important}
+body.signed-in #modelCurrent{gap:8px}
+body.signed-in #modelCurrentLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.signed-in #modelCurrent .model-chevron{display:block;width:var(--chat-icon-size);height:var(--chat-icon-size);flex-shrink:0;transition:transform .12s ease}
+body.signed-in #modelCurrent[aria-expanded="true"] .model-chevron{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){body.signed-in #modelCurrent .model-chevron{transition:none}}
+
+/* Details use the same clean disclosure arrow as the model picker. */
+body.signed-in .approval-details summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+body.signed-in .approval-details summary::-webkit-details-marker{display:none}
+body.signed-in .approval-details summary::marker{content:''}
+body.signed-in .approval-details summary svg{display:block;flex-shrink:0;width:var(--chat-icon-size);height:var(--chat-icon-size);transition:transform .12s ease}
+body.signed-in .approval-details[open] summary svg{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){body.signed-in .approval-details summary svg{transition:none}}
+
+/* Language selection belongs only to the sign-in screen. */
+#languageControl{position:relative;flex-shrink:0}
+body.signed-in #languageControl{display:none}
+#languageToggle{display:grid;place-items:center;width:36px;height:36px;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--field);color:var(--muted);opacity:.85}
+#languageToggle:hover,#languageToggle[aria-expanded="true"]{color:var(--text);opacity:1}
+#languageToggle svg,body:not(.signed-in) #themeToggle svg{display:block;width:var(--chat-icon-size);height:var(--chat-icon-size);stroke-width:var(--chat-icon-stroke)}
+#languageMenu{position:absolute;top:calc(100% + 7px);right:0;z-index:80;width:190px;max-width:calc(100vw - 32px);max-height:min(360px,60dvh);overflow:auto;padding:5px;border:1px solid var(--ui-line);border-radius:12px;background:var(--page);box-shadow:0 8px 24px var(--shadow)}
+#languageMenu button{display:block;width:100%;min-height:40px;padding:8px 10px;text-align:left;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:14.5px;font-weight:400;line-height:1.4}
+#languageMenu button:hover,#languageMenu button[aria-pressed="true"]{color:var(--text);background:var(--ui-selected)}
+#languageMenu button:focus-visible,#languageToggle:focus-visible{outline:1px solid var(--muted);outline-offset:1px}
+body:not(.signed-in) header{z-index:30}
+
+/* Final shared UI geometry: one scale, one panel frame and one row treatment. */
+:root{--chat-text-size:14.5px;--chat-model-text-size:14px;--chat-panel-width:320px;--chat-panel-padding:5px;--chat-panel-radius:12px;--chat-row-height:44px;--chat-panel-space:6px}
+body{font-size:var(--chat-text-size)}
+body :is(button,input,textarea,select,summary,output,label,pre,code){font-family:inherit}
+body:not(.signed-in) :is(#login,#languageMenu) :where(button,label,p,span,summary){font-size:var(--chat-text-size)!important}
+body :is(#key,#text,#newChatName){font-size:16px!important}
+#loginSubmit{min-height:var(--chat-row-height)}
+body.signed-in #composer :is(#aiLabel,#modelCurrent,#modelCurrentLabel){font-size:var(--chat-model-text-size)!important}
+body.signed-in #modelPanel :is(#modelCurrent,#modelCurrentLabel){font-size:var(--chat-model-text-size)!important}
+body.signed-in :is(#chatPicker[open],#approvalRequests .approval-card,#inlineSettings .settings-popover),#languageMenu{box-sizing:border-box;width:100%;max-width:var(--chat-panel-width);padding:var(--chat-panel-padding);border:1px solid var(--ui-line);border-radius:var(--chat-panel-radius);background:var(--page);color:var(--text);box-shadow:none;line-height:1.4;font-size:var(--chat-text-size)!important}
+body.signed-in :is(#chatPicker[open],#approvalRequests .approval-card,#inlineSettings .settings-popover){background:var(--chat-controls)}
+body.signed-in #inlineSettings{flex:0 1 auto;align-self:center;width:min(100%,var(--chat-panel-width));min-height:0;max-height:min(240px,calc(var(--visible-height,100dvh)*.32));margin:0 auto var(--chat-panel-space);overflow:auto;overscroll-behavior:contain}
+body.signed-in #inlineSettings .settings-popover{position:static;left:auto;bottom:auto;transform:none;margin:0;max-height:min(240px,calc(var(--visible-height,100dvh)*.32))}
+body.signed-in #approvalRequests{width:min(100%,var(--chat-panel-width))}
+body.signed-in :is(#chatChoices button,#modelChoices button,#permissionChoices button,#modelCurrent),#languageMenu button{min-height:var(--chat-row-height);padding:8px;border:1px solid transparent;border-radius:8px;font-weight:400;line-height:1.4}
+body.signed-in :is(#modelChoices,#permissionChoices){padding:0 2px}
+body.signed-in #modelCurrent{flex-shrink:0}
+body.signed-in #effortPanel{padding:5px 2px 0}
+body.signed-in #newChatForm :is(#cancelNewChat,#newChatSubmit){min-height:var(--chat-row-height);border-color:transparent;border-radius:8px;background:transparent;color:var(--muted)}
+#languageMenu{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));left:50%;right:auto;transform:translateX(-50%);width:min(var(--chat-panel-width),calc(100vw - 30px));max-height:min(360px,60dvh)}
+body:not(.signed-in) :is(#languageToggle,#themeToggle){display:grid;place-items:center;width:34px;min-width:34px;height:34px;min-height:34px;padding:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);opacity:1}
+body:not(.signed-in) :is(#languageToggle,#themeToggle):is(:hover,[aria-expanded="true"]){background:var(--ui-selected);color:var(--text)}
+#themeToggle svg [stroke-width]{stroke-width:var(--chat-icon-stroke)}
+body.signed-in :is(.approval-details pre,.approval-details code){font-family:inherit}

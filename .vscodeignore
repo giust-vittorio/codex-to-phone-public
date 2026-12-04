@@ -1,0 +1,13 @@
+**/*
+!package.json
+!README.md
+!bridge/**
+!extension/**
+!web/**
+!assets/**
+!docs/**
+!node_modules/!(find-up)/**
+!node_modules/find-up/index.js
+!node_modules/find-up/license
+!node_modules/find-up/package.json
+!LICENSE

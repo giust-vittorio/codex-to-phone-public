@@ -1,0 +1,122 @@
+{
+  "name": "codex-to-phone",
+  "version": "0.0.9",
+  "private": true,
+  "description": "Independent local transport for a personal Codex phone bridge; development preview.",
+  "engines": {
+    "node": ">=20",
+    "vscode": "^1.95.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "dependencies": {
+    "ws": "8.23.1",
+    "qrcode": "1.5.4"
+  },
+  "displayName": "Codex to Phone (Development Preview)",
+  "publisher": "codex-to-phone-dev",
+  "license": "GPL-3.0-only",
+  "main": "./extension/extension.cjs",
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexToPhone.configure",
+        "title": "Configura collegamento",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.check",
+        "title": "Controlla configurazione",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.start",
+        "title": "Collega servizio locale (anteprima)",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.stop",
+        "title": "Scollega servizio locale",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.setup",
+        "title": "Avvia configurazione guidata",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.open",
+        "title": "Mostra accesso telefono (QR)",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.restore",
+        "title": "Ripristina collegamento originale",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.shutdown",
+        "title": "Termina servizio condiviso",
+        "category": "Codex to Phone"
+      },
+      {
+        "command": "codexToPhone.rotate",
+        "title": "Rigenera accesso telefono",
+        "category": "Codex to Phone"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codexToPhone",
+          "title": "Codex to Phone",
+          "icon": "assets/link.svg"
+        }
+      ]
+    },
+    "views": {
+      "codexToPhone": [
+        {
+          "id": "codexToPhone.home",
+          "name": "Telefono"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codexToPhone.home",
+        "contents": "Collega il tuo Codex al telefono.\n[Configura collegamento](command:codexToPhone.setup)\n[Mostra QR](command:codexToPhone.open)\n[Controlla configurazione](command:codexToPhone.check)\n[Collega servizio](command:codexToPhone.start)\n[Ripristina Codex](command:codexToPhone.restore)"
+      }
+    ]
+  },
+  "activationEvents": [
+    "onCommand:codexToPhone.configure",
+    "onCommand:codexToPhone.check",
+    "onCommand:codexToPhone.start",
+    "onCommand:codexToPhone.stop",
+    "onCommand:codexToPhone.setup",
+    "onCommand:codexToPhone.open",
+    "onCommand:codexToPhone.restore",
+    "onCommand:codexToPhone.shutdown",
+    "onCommand:codexToPhone.rotate"
+  ],
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}

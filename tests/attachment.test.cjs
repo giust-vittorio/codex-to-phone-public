@@ -1,0 +1,26 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const {WebSocketServer}=require('ws');
+const {captureAttachment,verifyAttachment}=require('../bridge/attachment.cjs');
+const {ServiceManager}=require('../bridge/service.cjs');
+test('attachment uses real Unix transport without spawning or owning the existing engine',async t=>{
+ const parent=path.resolve(__dirname,'../runtime');fs.mkdirSync(parent,{recursive:true,mode:0o700});const root=fs.mkdtempSync(path.join(parent,'a-'));fs.chmodSync(root,0o700);
+ const endpoint=path.join(root,'s'),server=http.createServer(),ws=new WebSocketServer({server});let calls=[];
+ ws.on('connection',s=>s.on('message',raw=>{const v=JSON.parse(raw);calls.push(v.method);if(v.id!==undefined)s.send(JSON.stringify({id:v.id,result:{}}));}));
+ await new Promise(resolve=>server.listen(endpoint,resolve));fs.chmodSync(endpoint,0o600);
+ const extension=path.join(root,'ext'),binary=path.join(extension,'bin',process.arch==='arm64'?'macos-aarch64':'macos-x86_64','codex');fs.mkdirSync(path.dirname(binary),{recursive:true});fs.writeFileSync(binary,'#!/bin/sh\nexit 99\n',{mode:0o700});
+ const attachment=captureAttachment(root,endpoint),manager=new ServiceManager({runtime:root,workspace:root,codexHome:root,extensionRoot:extension,attachment});
+ t.after(async()=>{await manager.stop();for(const c of ws.clients)c.terminate();await new Promise(resolve=>server.close(resolve));fs.rmSync(root,{recursive:true,force:true});});
+ await manager.start({sessionVerified:true});assert.equal(manager.child,null);await manager.stop();assert(fs.statSync(endpoint).isSocket());assert(!fs.existsSync(path.join(root,'service.lock')));assert(!calls.some(m=>m.startsWith('account/')));
+ assert.throws(()=>verifyAttachment({...attachment,ino:attachment.ino+1}),/changed/);
+ const longRoot=path.join(root,'long-storage-directory-'.repeat(3));
+ require('../bridge/setup.cjs').createConfiguration(longRoot,{display_name:'Synthetic attachment',workspace:root,public_url:'https://bridge.example.invalid'});
+ fs.writeFileSync(path.join(longRoot,'service.json'),JSON.stringify({sessionVerified:true,codexHome:root,extensionRoot:extension,attachment}),{mode:0o600});
+ const host=require('../bridge/supervisor.cjs');
+ assert.equal((await host.ensureSupervisor(longRoot)).ok,true);
+ assert(fs.lstatSync(path.join(longRoot,'host.sock')).isSymbolicLink());
+ await host.request(longRoot,'stop');
+ for(let i=0;i<100&&fs.existsSync(path.join(longRoot,'host.lock'));i++)await new Promise(r=>setTimeout(r,50));
+ assert(!fs.existsSync(path.join(longRoot,'host.lock')));assert(fs.statSync(endpoint).isSocket());
+ fs.chmodSync(endpoint,0o666);assert.throws(()=>verifyAttachment(attachment),/Private socket/);
+});
